@@ -1,7 +1,7 @@
 FARBCODE ALS APP INSTALLIEREN
 =============================
 
-Inhalt: index.html (die App), manifest.webmanifest (Name, Symbol, Vollbild),
+Inhalt: index.html (die App), manifest.json (Name, Symbol, Vollbild),
 sw.js (Offline-Speicher) und die Symbole. Alle Dateien müssen im gleichen Ordner liegen.
 
 EINMALIG: ORDNER INS INTERNET LEGEN (kostenlos)
@@ -63,3 +63,21 @@ App öffnen. Es gibt keinen Passwortschutz. So machst du es unauffällig:
     nicht aufzunehmen, und robots.txt sperrt sie ebenfalls.
 Beachte: Das Repository steht auf deinem GitHub-Profil in der Liste. Die App enthält
 keine persönlichen Daten, alles was du erstellst bleibt auf deinem Handy.
+
+BETA-SPERRE (ZUGRIFFSPASSWORT)
+------------------------------
+Beim ersten Start fragt die App nach einem Zugriffspasswort ("Beta-Phase"). Danach merkt
+sich das Gerät die Eingabe und fragt nicht mehr.
+Vorläufiges Passwort im Paket: Beta-Farbcode-2026  (bitte ändern!)
+
+Eigenes Passwort setzen:
+  1. Die Datei passwort-setzen.html aus dem Paket auf dem Handy öffnen (nicht hochladen).
+  2. Passwort eingeben, "Datei erzeugen", "zugang.js speichern".
+  3. Auf GitHub: Add file > Upload files > zugang.js hochladen > Commit changes.
+  4. App mit Internet zweimal öffnen. Danach gilt das neue Passwort, und jedes Gerät
+     fragt einmal neu.
+Schutz ausschalten: in passwort-setzen.html "Schutz ausschalten" wählen und genauso hochladen.
+
+Das ist ein Schutz gegen Versehen, kein echter Schutz: Der Prüfwert steht in der öffentlichen
+Datei zugang.js. Wähle ein langes Passwort. Vergiss nicht, zugang.js hochzuladen, sonst ist
+die App ungesperrt.

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3a49c9">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -45,7 +45,25 @@ input[type=number],input[type=text],input[type=url],input[type=tel],input[type=e
 .vid{position:relative;margin-top:10px}.vid video{width:100%;border-radius:8px;background:#000;display:block}.gd{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.85);border-radius:8px;pointer-events:none}
 #out a{color:var(--acc)}#out div{margin-bottom:4px}#rep{margin:12px 0 0;padding-left:20px}#rep li{margin-bottom:6px}
 @page{margin:0}#pa{display:none}@media print{body.pr main>*{display:none!important}body.pr main>#pa{display:block!important}body.pr{padding:0;background:#fff}#pa canvas{width:210mm;height:297mm;display:block;border:0;border-radius:0}}
-</style></head>
+</style><script src="zugang.js"></script>
+<script>
+(function(){const Z=window.ZUGANG;if(!Z||!Z.an)return;let ok=null;try{ok=localStorage.getItem('fc_ok')}catch(e){}if(ok===Z.hash)return;
+document.documentElement.classList.add('locked');
+const u8=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function check(pw){if(!(window.crypto&&crypto.subtle))throw new Error('nosub');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return hx(await crypto.subtle.deriveBits({name:'PBKDF2',salt:u8(Z.salt),iterations:200000,hash:'SHA-256'},k,256))===Z.hash}
+function build(){const o=document.createElement('div');o.id='gate';o.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg,#f5f6f8);color:var(--ink,#17191e);font:17px/1.5 system-ui,sans-serif';
+const c=document.createElement('div');c.style.cssText='max-width:380px;width:100%;background:var(--card,#fff);border:1px solid var(--line,#d8dce3);border-radius:12px;padding:20px';
+const h=document.createElement('h1');h.textContent='Beta-Phase';h.style.cssText='font-size:1.5rem;margin:0 0 8px';
+const p=document.createElement('p');p.textContent='Bitte Zugriffspasswort eingeben.';p.style.margin='0 0 12px';
+const i=document.createElement('input');i.type='password';i.autocomplete='current-password';i.placeholder='Zugriffspasswort';i.style.cssText='width:100%;font:inherit;padding:10px;border:1px solid var(--line,#d8dce3);border-radius:8px;margin-bottom:10px;background:var(--bg,#f5f6f8);color:inherit';
+const b=document.createElement('button');b.textContent='Weiter';b.style.cssText='width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--acc,#3a49c9);background:var(--acc,#3a49c9);color:var(--card,#fff);cursor:pointer';
+const e=document.createElement('p');e.style.cssText='color:var(--bad,#b3222a);margin:10px 0 0;min-height:1.5em';e.setAttribute('role','alert');
+async function go(){b.disabled=true;e.textContent='';try{if(await check(i.value)){try{localStorage.setItem('fc_ok',Z.hash)}catch(x){}document.documentElement.classList.remove('locked');o.remove();return}e.textContent='Falsches Passwort.'}catch(x){e.textContent='Dieser Browser kann das Passwort hier nicht prüfen. Öffne die App über ihre https-Adresse.'}b.disabled=false}
+b.onclick=go;i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()});c.append(h,p,i,b,e);o.append(c);document.body.append(o);i.focus()}
+if(document.body)build();else document.addEventListener('DOMContentLoaded',build)})();
+</script>
+<style>html.locked main{display:none!important}</style>
+</head>
 <body><main>
 <h1>Farbcode</h1>
 <div class="tabs" style="grid-template-columns:repeat(3,1fr)" role="tablist"><button id="t1" class="on" role="tab">Erstellen</button><button id="t2" role="tab">Lesen</button><button id="t3" role="tab">Druck</button></div>
@@ -96,7 +114,7 @@ input[type=number],input[type=text],input[type=url],input[type=tel],input[type=e
 
 <div class="card"><button id="save" style="width:100%">Diese App als Datei speichern (offline)</button>
 <p class="note">Speichere die Datei auf dem Handy und öffne sie später direkt daraus. Dann brauchst du kein Internet. Am einfachsten geht das mit Chrome auf Android.</p></div>
-<p class="note" style="text-align:center;margin:8px 0 0">Version 2026-12-04</p>
+<p class="note" style="text-align:center;margin:8px 0 0">Version 2026-12-04b</p>
 <div id="pa"><canvas id="pc"></canvas></div>
 </main>
 <script>
