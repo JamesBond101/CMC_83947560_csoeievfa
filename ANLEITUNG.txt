@@ -1,0 +1,65 @@
+FARBCODE ALS APP INSTALLIEREN
+=============================
+
+Inhalt: index.html (die App), manifest.webmanifest (Name, Symbol, Vollbild),
+sw.js (Offline-Speicher) und die Symbole. Alle Dateien müssen im gleichen Ordner liegen.
+
+EINMALIG: ORDNER INS INTERNET LEGEN (kostenlos)
+------------------------------------------------
+Damit sich die App installieren lässt, muss der Ordner einmal über eine
+https-Adresse erreichbar sein. Danach läuft die App ohne Internet.
+
+Variante A, am einfachsten: Netlify Drop
+  1. Im Browser netlify.com/drop öffnen.
+  2. Den entpackten Ordner "farbcode-pwa" auf die Seite ziehen.
+  3. Du bekommst eine Adresse wie https://irgendwas.netlify.app.
+
+Variante B: GitHub Pages
+  1. Auf github.com ein neues Repository anlegen, alle Dateien hochladen.
+  2. Settings > Pages > Branch "main" auswählen. Nach kurzer Zeit gibt es eine Adresse.
+
+INSTALLIEREN
+------------
+Android (Chrome): Adresse öffnen, Menü (drei Punkte) > "App installieren"
+                  oder "Zum Startbildschirm hinzufügen".
+iPhone (Safari):  Adresse öffnen, Teilen-Symbol > "Zum Home-Bildschirm".
+Computer (Chrome/Edge): Symbol "Installieren" rechts in der Adressleiste.
+
+Beim ersten Öffnen lädt die App sich komplett in den Speicher des Geräts.
+Danach funktioniert sie auch im Flugmodus. Die Kamera fragt beim ersten Start
+nach Erlaubnis. QR- und Barcodes liest die App nur in Browsern mit eingebautem Barcode-Leser
+(Chrome auf Android und am Computer). Farbcodes funktionieren überall.
+
+DATENSCHUTZ
+-----------
+Es gibt kein Konto und keinen Server. Alles passiert auf dem Gerät.
+Nur deine Einstellungen und die gemerkte Mindestgröße aus dem Druck-Test liegen
+im Speicher des Browsers. Löschst du die Browserdaten der Seite, sind sie weg.
+
+UPDATES EINSPIELEN (GitHub Pages)
+---------------------------------
+1. Neue Dateien entpacken (du bekommst ein neues farbcode-pwa.zip).
+2. Auf github.com dein Repository öffnen > "Add file" > "Upload files".
+3. Alle Dateien aus dem Ordner hineinziehen (gleiche Namen ersetzen die alten)
+   und unten auf "Commit changes" tippen.
+4. Etwa eine Minute warten, bis GitHub die Seite neu veröffentlicht hat.
+5. Auf dem Handy die App mit Internet ZWEIMAL öffnen: Beim ersten Öffnen holt sie
+   die neue Version im Hintergrund, beim zweiten Öffnen siehst du sie.
+   Unten in der App steht die Versionsnummer, daran erkennst du es.
+
+Wichtig: Du musst nichts in sw.js ändern. Die App prüft bei jedem Öffnen selbst,
+ob es neue Dateien gibt. Ohne Internet startet sie einfach mit der gespeicherten Version.
+Ändert sich nur das Aussehen der Symbole, kann es helfen, die App einmal zu schließen
+und neu zu öffnen.
+
+SICHTBARKEIT UND SCHUTZ VOR VERSEHENTLICHEM ZUGRIFF
+---------------------------------------------------
+GitHub Pages ist im kostenlosen Tarif immer öffentlich: Wer den Link kennt, kann die
+App öffnen. Es gibt keinen Passwortschutz. So machst du es unauffällig:
+  - Repository mit einem unauffälligen, zufälligen Namen anlegen (zum Beispiel fc-7k3q9x),
+    ohne Beschreibung. Der Link ist dann nicht zu erraten.
+  - Den Link nicht weitergeben und nicht veröffentlichen.
+  - Die Datei index.html enthält schon die Anweisung an Suchmaschinen, die Seite
+    nicht aufzunehmen, und robots.txt sperrt sie ebenfalls.
+Beachte: Das Repository steht auf deinem GitHub-Profil in der Liste. Die App enthält
+keine persönlichen Daten, alles was du erstellst bleibt auf deinem Handy.

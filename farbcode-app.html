@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a49c9">
+<title>Farbcode</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17191e;--mute:#5c6370;--line:#d8dce3;--acc:#3a49c9;--ok:#15784a;--bad:#b3222a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--card:#1c1f25;--ink:#eceef2;--mute:#9ba2ae;--line:#2f343c;--acc:#919dff;--ok:#4cc38a;--bad:#ff7b81;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121418;--card:#1c1f25;--ink:#eceef2;--mute:#9ba2ae;--line:#2f343c;--acc:#919dff;--ok:#4cc38a;--bad:#ff7b81;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+button,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:center;display:block}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;margin:0 0 4px}
+textarea{width:100%;min-height:110px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.val{color:var(--mute);font-weight:400}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn input{display:none}
+.hide{display:none!important}
+#state{font-size:1.3rem;font-weight:700;margin:0 0 6px}
+#state.ok{color:var(--ok)}#state.bad{color:var(--bad)}
+#out{margin:0 0 10px;padding:10px;background:var(--bg);border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.note{color:var(--mute);font-size:.92rem;margin:10px 0 0}
+a{color:var(--acc)}
+#hl{margin:0 0 10px;padding-left:20px}#hl:empty{display:none}
+
+input[type=number],input[type=text],input[type=url],input[type=tel],input[type=email],input[type=datetime-local],input:not([type]),select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:12px 0}.chk input{margin-top:5px}
+.vid{position:relative;margin-top:10px}.vid video{width:100%;border-radius:8px;background:#000;display:block}.gd{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.85);border-radius:8px;pointer-events:none}
+#out a{color:var(--acc)}#out div{margin-bottom:4px}#rep{margin:12px 0 0;padding-left:20px}#rep li{margin-bottom:6px}
+@page{margin:0}#pa{display:none}@media print{body.pr main>*{display:none!important}body.pr main>#pa{display:block!important}body.pr{padding:0;background:#fff}#pa canvas{width:210mm;height:297mm;display:block;border:0;border-radius:0}}
+</style></head>
+<body><main>
+<h1>Farbcode</h1>
+<div class="tabs" style="grid-template-columns:repeat(4,1fr)" role="tablist"><button id="t1" class="on" role="tab">Erstellen</button><button id="t2" role="tab">Lesen</button><button id="t3" role="tab">Druck</button><button id="t4" role="tab">Verlauf</button></div>
+
+<section id="p1">
+<div class="card">
+<label for="typ">Inhalt</label><select id="typ"></select>
+<div id="flds"></div>
+<label for="ecc">Sicherheitsnetz <span class="val" id="eccv"></span></label>
+<input type="range" id="ecc" min="10" max="60" value="30">
+<label for="encm">Verschlüsselung</label><select id="encm"><option value="">Aus</option><option value="key">Zufallsschlüssel</option><option value="pw">Passwort</option></select>
+<div id="keybox" class="hide"><label for="key" id="kl">Schlüssel</label><input id="key" autocomplete="off" spellcheck="false">
+<div class="row" style="margin-top:0"><button id="nk">Neuer Schlüssel</button><button id="ck">Kopieren</button></div><p class="note" id="kn"></p>
+<button id="kcb" style="width:100%;margin-top:8px">Schlüssel als Farbcode zeigen</button><canvas id="kc" class="hide" style="margin-top:8px"></canvas></div>
+</div>
+<div class="card"><canvas id="orig" class="hide"></canvas><p class="note" id="info"></p><div class="row"><button id="dl" class="hide">Als Bild speichern</button><button id="sh" class="hide">Teilen</button></div></div>
+<div class="card hide" id="exp"><label for="cm">Druckgröße in cm (mit weißem Rand)</label><input id="cm" type="number" value="5" min="1" max="19" step="0.5">
+<label for="cn">Anzahl auf dem Bogen</label><input id="cn" type="number" value="1" min="1" max="60"><p class="note" id="mw"></p>
+<div class="row" style="margin-top:0"><button id="svg">Als SVG speichern</button><button id="lab">Drucken / als PDF</button></div>
+<label class="btn" style="margin-top:12px">Selbsttest: Code fotografieren<input type="file" accept="image/*" capture="environment" id="st"></label><p class="note" id="str"></p></div>
+</section>
+
+<section id="p2" class="hide">
+<div class="card">
+<div class="row" style="margin-top:0"><label class="btn" style="margin:0">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="f1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="f2"></label></div>
+<button id="live" style="width:100%;margin-top:8px">Live-Kamera starten</button>
+<p class="note hide" id="camnote"></p>
+<div id="scan" class="hide"><div class="vid"><video id="vd" playsinline muted></video><div class="gd"></div></div><p class="note" id="sh2"></p>
+<div class="row"><button id="tb" class="hide">Taschenlampe</button><div id="zr" class="hide"><label for="zm" style="margin:0">Zoom</label><input type="range" id="zm"></div></div>
+<button id="stop" style="width:100%;margin-top:8px">Stoppen</button></div>
+<label class="chk"><input type="checkbox" id="bt"><span>Stapel-Modus: Codes sammeln (bei Fotos auch mehrere Codes pro Bild)</span></label>
+<p class="note">Halte den ganzen Code samt weißem Rand ins Bild. Schief ist in Ordnung, nur nicht abgeschnitten.</p>
+</div>
+<div class="card hide" id="res" aria-live="polite">
+<p id="state"></p><div id="out"></div><ul id="hl"></ul>
+<div id="kbox2" class="hide"><label for="rkey" id="rl">Schlüssel</label><input id="rkey" autocomplete="off" spellcheck="false"><button id="dec" style="width:100%">Entschlüsseln</button></div>
+</div>
+<div class="card hide" id="bc"><b id="bn"></b><ul id="bl"></ul><div class="row"><button id="bcp">Liste kopieren</button><button id="bsv">Als Datei speichern</button></div><button id="bcl" style="width:100%;margin-top:8px">Liste leeren</button></div>
+</section>
+
+<section id="p3" class="hide">
+<div class="card"><p style="margin-top:0">Der Testbogen enthält drei Codes in verschiedenen Größen und die 8 Farben. Drucke ihn in 100 %, fotografiere den Ausdruck und lass die App auswerten, was bei deinem Drucker und Licht noch lesbar ist. Das Ergebnis dient danach als Mindestgröße.</p>
+<div class="row"><button id="mk3">Testbogen erzeugen</button><button id="pr" class="hide">Drucken</button></div></div>
+<div id="sheetBox" class="card hide"><canvas id="sheet"></canvas></div>
+<div class="card"><div class="row" style="margin-top:0"><label class="btn" style="margin:0">Ausdruck fotografieren<input type="file" accept="image/*" capture="environment" id="g1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="g2"></label></div><ul id="rep"></ul></div>
+</section>
+
+<section id="p4" class="hide"><div class="card"><ul id="hs" style="list-style:none;padding:0;margin:0"></ul><p class="note" id="hn"></p><button id="hc" style="width:100%">Verlauf löschen</button><p class="note">Der Verlauf liegt nur auf diesem Gerät. Passwörter, Schlüssel und WLAN-Passwörter werden nie gespeichert.</p></div></section>
+
+<div class="card"><button id="save" style="width:100%">Diese App als Datei speichern (offline)</button>
+<p class="note">Speichere die Datei auf dem Handy und öffne sie später direkt daraus. Dann brauchst du kein Internet. Am einfachsten geht das mit Chrome auf Android.</p></div>
+<div id="pa"><canvas id="pc"></canvas></div>
+</main>
+<script>
+const P8=[[0,0,0],[255,255,255],[255,0,0],[0,255,0],[0,0,255],[0,255,255],[255,0,255],[255,255,0]];
+const EXP=new Array(512),LOG=new Array(256);
+(()=>{let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=285}for(let i=255;i<512;i++)EXP[i]=EXP[i-255]})();
+const gm=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0,gi=a=>EXP[255-LOG[a]],gd=(a,b)=>a?EXP[(LOG[a]+255-LOG[b])%255]:0;
+function rsEnc(msg,ns){let g=[1];for(let i=0;i<ns;i++){const n=new Array(g.length+1).fill(0);g.forEach((c,j)=>{n[j]^=c;n[j+1]^=gm(c,EXP[i])});g=n}
+const o=msg.concat(new Array(ns).fill(0));for(let i=0;i<msg.length;i++){const c=o[i];if(c)for(let j=1;j<g.length;j++)o[i+j]^=gm(g[j],c)}return msg.concat(o.slice(msg.length))}
+const pe=(p,x)=>{let y=p[0];for(let i=1;i<p.length;i++)y=gm(y,x)^p[i];return y};
+function rsDec(blk,ns){const m=blk.slice(),n=m.length,S=[];for(let i=0;i<ns;i++)S.push(pe(m,EXP[i]));
+if(!S.some(v=>v))return[m.slice(0,n-ns),0];
+let C=[1],B=[1],L=0,mm=1,b=1;
+for(let k=0;k<ns;k++){let d=S[k];for(let i=1;i<=L;i++)if(i<C.length)d^=gm(C[i],S[k-i]);
+if(!d){mm++;continue}
+const T=C.slice(),cf=gd(d,b),sh=new Array(mm).fill(0).concat(B.map(x=>gm(cf,x))),sz=Math.max(C.length,sh.length);
+C=Array.from({length:sz},(_,i)=>(C[i]||0)^(sh[i]||0));
+if(2*L<=k){L=k+1-L;B=T;b=d;mm=1}else mm++}
+if(2*L>ns)throw 0;
+const pos=[];for(let p=0;p<n;p++){const x=EXP[(255-p)%255];let v=0,xp=1;for(const c of C){v^=gm(c,xp);xp=gm(xp,x)}if(!v)pos.push(p)}
+if(pos.length!=L)throw 0;
+const X=pos.map(p=>EXP[p%255]),A=[];for(let j=0;j<L;j++)A.push(X.map(x=>EXP[(LOG[x]*j)%255]).concat(S[j]));
+for(let c=0;c<L;c++){let pv=-1;for(let r=c;r<L;r++)if(A[r][c]){pv=r;break}if(pv<0)throw 0;[A[c],A[pv]]=[A[pv],A[c]];
+const iv=gi(A[c][c]);A[c]=A[c].map(x=>gm(iv,x));
+for(let r=0;r<L;r++)if(r!=c&&A[r][c]){const f=A[r][c];A[r]=A[r].map((x,i)=>x^gm(f,A[c][i]))}}
+pos.forEach((p,i)=>m[n-1-p]^=A[i][L]);
+for(let i=0;i<ns;i++)if(pe(m,EXP[i]))throw 0;
+return[m.slice(0,n-ns),L]}
+const b2b=bs=>bs.flatMap(b=>[...Array(8)].map((_,i)=>b>>(7-i)&1));
+const bits2bytes=bits=>{const r=[];for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=v*2+(bits[i+j]||0);r.push(v)}return r};
+const b2s=bits=>{const r=[];for(let i=0;i<bits.length;i+=3){let v=0;for(let j=0;j<3;j++)v=v*2+(bits[i+j]||0);r.push(v)}return r};
+const s2b=s=>s.flatMap(v=>[v>>2&1,v>>1&1,v&1]);
+function mask(n){let s=2024,o=[];for(let i=0;i<n;i++){s=(s^(s<<13))>>>0;s=(s^(s>>>17))>>>0;s=(s^(s<<5))>>>0;o.push((s>>>8)&7)}return o}
+function ringPos(N){const a=1,b=N-2,p=[];for(let x=a;x<=b;x++)p.push([x,a]);for(let y=a+1;y<=b;y++)p.push([b,y]);for(let x=b-1;x>=a;x--)p.push([x,b]);for(let y=b-1;y>a;y--)p.push([a,y]);return p}
+function framePos(N){const p=[];for(let x=0;x<N;x++)p.push([x,0],[x,N-1]);for(let y=1;y<N-1;y++)p.push([0,y],[N-1,y]);return p}
+const dpos=(N,i)=>[2+i%(N-4),2+Math.floor(i/(N-4))],HC=19;
+function locate(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
+for(let i=0;i<w*h;i++)gray[i]=(d[4*i]+d[4*i+1]+d[4*i+2])/3;
+const so=Float32Array.from(gray).sort(),black=so[Math.floor(.02*so.length)],paper=so[Math.floor(.99*so.length)],thr=black+.25*(paper-black),mid=black+.5*(paper-black);
+const rows=new Int32Array(h),cols=new Int32Array(w);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(gray[y*w+x]<thr){rows[y]++;cols[x]++}
+let y0=-1,y1=-1,x0=-1,x1=-1;for(let y=0;y<h;y++)if(rows[y]>=5){if(y0<0)y0=y;y1=y}for(let x=0;x<w;x++)if(cols[x]>=5){if(x0<0)x0=x;x1=x}
+if(y0<0||x0<0)throw new Error('Kein Code gefunden.');
+const S=((y1-y0+1)+(x1-x0+1))/2,br=v=>(v[0]+v[1]+v[2])/3;
+const samp=(cx,cy,cell)=>{const px=Math.round(x0+(cx+.5)*cell),py=Math.round(y0+(cy+.5)*cell),r=Math.min(4,Math.max(1,Math.floor(cell*.25))),ch=[[],[],[]];
+for(let y=Math.max(0,py-r);y<=py+r&&y<h;y++)for(let x=Math.max(0,px-r);x<=px+r&&x<w;x++)for(let c=0;c<3;c++)ch[c].push(d[4*(y*w+x)+c]);
+return ch.map(a=>{a.sort((p,q)=>p-q);return a[a.length>>1]})};
+const mean=(a,k)=>a.reduce((s,v)=>s+v[k],0)/a.length,med=(a,k)=>{const s=a.map(v=>v[k]).sort((p,q)=>p-q);return s[s.length>>1]};
+const score=N=>{const c=S/N,fr=framePos(N).map(([x,y])=>samp(x,y,c)),nd=fr.filter(v=>br(v)>mid).length/fr.length,ring=ringPos(N).map(([x,y])=>samp(x,y,c));
+let tot=1e-9,win=0;for(let g=0;g<7;g++){const m=ring.filter((_,i)=>i%7==g);if(!m.length)continue;for(let k=0;k<3;k++){const mu=mean(m,k);m.forEach(v=>win+=(v[k]-mu)**2)}}
+for(let k=0;k<3;k++){const mu=mean(ring,k);ring.forEach(v=>tot+=(v[k]-mu)**2)}
+return nd*10+win/tot+(br(ring[0])>mid?0:1)};
+let N=14,bs=1e18;for(let n=14;n<130;n++){const s=score(n);if(s<bs){bs=s;N=n}}
+const cell=S/N,fr=framePos(N).map(([x,y])=>samp(x,y,cell)),ring=ringPos(N).map(([x,y])=>samp(x,y,cell));
+const ref=[[0,1,2].map(k=>med(fr,k))];for(let g=0;g<7;g++){const m=ring.filter((_,i)=>i%7==g);ref.push([0,1,2].map(k=>med(m,k)))}
+const read=i=>{const[x,y]=dpos(N,i),c=samp(x,y,cell);let b=0,bd=1e18;for(let j=0;j<8;j++){const q=(ref[j][0]-c[0])**2+(ref[j][1]-c[1])**2+(ref[j][2]-c[2])**2;if(q<bd){bd=q;b=j}}return b};
+let win=0;for(let g=0;g<7;g++){const m=ring.filter((_,i)=>i%7==g);for(let k=0;k<3;k++){const mu=mean(m,k);m.forEach(v=>win+=(v[k]-mu)**2)}}
+return{N,read,fit:bs,black,paper,ref,uneven:Math.sqrt(win/(ring.length*3))/Math.max(1,paper-black)}}
+const HC2=24,UT='\u001f';
+const plan=(L,ns)=>{const k=255-ns,B=Math.ceil(L/k),b=Math.floor(L/B),r=L%B;return Array.from({length:B},(_,i)=>b+(i<r?1:0))};
+const weave=bl=>{const mx=Math.max(...bl.map(b=>b.length)),o=[];for(let j=0;j<mx;j++)for(const b of bl)if(j<b.length)o.push(b[j]);return o};
+const unweave=(by,sz,ns)=>{const bl=sz.map(()=>[]),mx=Math.max(...sz)+ns;let p=0;for(let j=0;j<mx;j++)sz.forEach((n,i)=>{if(j<n+ns&&p<by.length)bl[i].push(by[p++])});return bl};
+function build(type,payload,flags,ecc,cell){const L=payload.length;if(L<1)throw new Error('Kein Inhalt.');if(L>2000)throw new Error('Zu viel Inhalt (höchstens etwa 2000 Bytes).');
+const ns=Math.max(6,Math.min(100,Math.ceil(Math.min(L,160)*ecc))),sizes=plan(L,ns);let off=0;
+const blocks=sizes.map(n=>{const d=payload.slice(off,off+n);off+=n;return rsEnc(d,ns)});
+const plain=b2s(b2b(rsEnc([0,0x81,0],4))).concat(b2s(b2b(rsEnc([type,flags,L>>8,L&255,ns],4))),b2s(b2b(weave(blocks))));
+const M=Math.max(10,Math.ceil(Math.sqrt(plain.length))),N=M+4,syms=plain.concat(new Array(M*M-plain.length).fill(0)),mk=mask(M*M);
+const cv=document.createElement('canvas'),Z=(N+4)*cell;cv.width=cv.height=Z;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,Z,Z);
+const cl=[],put=(x,y,c)=>{cl.push([x,y,P8.indexOf(c)]);g.fillStyle='rgb('+c+')';g.fillRect((x+2)*cell,(y+2)*cell,cell,cell)};
+framePos(N).forEach(([x,y])=>put(x,y,P8[0]));ringPos(N).forEach(([x,y],j)=>put(x,y,P8[1+j%7]));
+syms.forEach((v,i)=>{const[x,y]=dpos(N,i);put(x,y,P8[v^mk[i]])});
+return{cv,N,ns,L,B:sizes.length,used:plain.length,total:M*M,cells:cl,args:[type,payload,flags,ecc]}}
+const bad=(m,st)=>Object.assign(new Error(m),{st});
+function decode(loc){const{N,read}=loc,M=N-4,mk=mask(M*M),R3=(a,n)=>{const o=[];for(let i=a;i<a+n;i++)o.push(read(i)^mk[i]);return o},dh=(a,n,k)=>{try{return rsDec(bits2bytes(s2b(R3(a,n)).slice(0,k)),4)[0]}catch(e){throw bad('Kopfzeile nicht lesbar.',2)}};
+const h1=dh(0,HC,56);
+if(h1[1]&0x80){const v=h1[1]&0x7f;if(v!=1)throw bad('Dieser Code gehört zur Formatversion '+v+'. Diese App kennt nur Version 1.',3);
+const[type,flags,lh,ll,ns]=dh(HC,HC2,72),L=lh*256+ll;if(L<1||ns<6||ns>127)throw bad('Kein gültiger Code.',3);
+const sizes=plan(L,ns),nb=L+sizes.length*ns,nc=Math.ceil(nb*8/3);if(HC+HC2+nc>M*M)throw bad('Kein gültiger Code.',3);
+const by=bits2bytes(s2b(R3(HC+HC2,nc)).slice(0,nb*8)),bl=unweave(by,sizes,ns);let pay=[],fx=0;
+try{bl.forEach(b=>{const[d,f]=rsDec(b,ns);pay=pay.concat(d);fx=Math.max(fx,f)})}catch(e){throw bad('Zu viele Fehler beim Lesen der Farben.',4)}
+return{v:1,type,flags,payload:pay,fixed:fx,ns,B:sizes.length,N}}
+const ns=h1[0]&127,n=h1[1]*256+h1[2],nb=n+ns,nc=Math.ceil(nb*8/3);
+if(h1[0]>>7||HC+nc>M*M)throw bad('Kein gültiger 8-Farben-Code.',3);
+let r;try{r=rsDec(bits2bytes(s2b(R3(HC,nc)).slice(0,nb*8)),ns)}catch(e){throw bad('Zu viele Fehler beim Lesen der Farben.',4)}
+return{v:0,type:0,flags:0,payload:r[0],fixed:r[1],ns,B:1,N}}
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',CR=!!(globalThis.crypto&&crypto.subtle);
+const keyStr=b=>{const bits=b.flatMap(x=>[...Array(8)].map((_,i)=>x>>(7-i)&1));let s='';for(let i=0;i<bits.length;i+=5){let v=0;for(let j=0;j<5;j++)v=v*2+(bits[i+j]||0);s+=B32[v]}return s.match(/.{1,5}/g).join('-')};
+const keyBytes=s=>{const bits=[];for(const c of s.toUpperCase().replace(/[^A-Z2-7]/g,'')){const v=B32.indexOf(c);for(let j=4;j>=0;j--)bits.push(v>>j&1)}return bits.length<128?[]:bits2bytes(bits.slice(0,128))};
+const ck=b=>crypto.subtle.importKey('raw',new Uint8Array(b),'AES-GCM',false,['encrypt','decrypt']);
+const CS=typeof CompressionStream!='undefined';
+async function pipe(by,m){const st=new Blob([new Uint8Array(by)]).stream().pipeThrough(m=='c'?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw')),b=await new Response(st).arrayBuffer();if(b.byteLength>100000)throw new Error('zu groß');return[...new Uint8Array(b)]}
+const LP=['https://www.','https://','http://www.','http://'];
+const packLink=u=>{const i=LP.findIndex(p=>u.startsWith(p));return i<0?null:[i,...new TextEncoder().encode(u.slice(LP[i].length))]};
+const unpackLink=by=>LP[by[0]]+new TextDecoder().decode(new Uint8Array(by.slice(1)));
+async function aesKey(sec,mode,salt){if(mode=='pw'){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(sec),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(salt),iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}return ck(sec)}
+async function seal(by,mode,sec){const salt=mode=='pw'?[...crypto.getRandomValues(new Uint8Array(16))]:[],iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(sec,mode,salt),new Uint8Array(by)));return[...salt,...iv,...ct]}
+async function unseal(by,mode,sec){const sl=mode=='pw'?16:0,u=new Uint8Array(by);return[...new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(sl,sl+12)},await aesKey(sec,mode,[...u.slice(0,sl)]),u.slice(sl+12)))]}
+const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+/* Flags: 1 Schlüssel, 2 komprimiert, 4 Kurzlink, 8 Passwort (16 war eine Signatur und wird nicht mehr unterstützt) */
+async function prepare(t,v,o){let by=t==5?v:packF(t,v),fl=0;
+if(t==1){const pk=packLink(v[0]);if(pk){by=pk;fl|=4}}
+if(CS&&by.length>24){try{const c=await pipe(by,'c');if(c.length<by.length-2){by=c;fl|=2}}catch(e){}}
+if(o.enc=='key'){by=await seal(by,'key',o.secret);fl|=1}else if(o.enc=='pw'){by=await seal(by,'pw',o.secret);fl|=8}
+return{type:t,payload:by,flags:fl}}
+async function unpack(res,sec){let by=res.payload.slice(),fl=res.flags,out={type:res.type,sig:null};
+if(fl&16){by=by.slice(129);out.sigSkipped=true}
+if(fl&9){if(sec==null||sec.length==0)return Object.assign(out,{need:fl&8?'pw':'key'});by=await unseal(by,fl&8?'pw':'key',sec)}
+if(fl&2)by=await pipe(by,'d');
+if((fl&4)&&res.type==1)by=[...new TextEncoder().encode(unpackLink(by))];
+out.bytes=by;return out}
+const TY=[{n:'Text',f:[['Text','area']]},{n:'Link',f:[['Adresse (https://…)','url']]},{n:'WLAN',f:[['Netzwerkname'],['Passwort'],['Sicherheit','sel',['WPA','WEP','offen']]]},{n:'Kontakt',f:[['Name'],['Telefon','tel'],['E-Mail','email']]},{n:'Termin',f:[['Titel'],['Beginn','datetime-local'],['Ort']]},{n:'Schlüssel',f:[]}];
+function check(t,v){if(t==0)return v[0]?'':'Tippe einen Text ein.';
+if(t==1){try{if(!/^https?:$/.test(new URL(v[0]).protocol))throw 0}catch(e){return'Bitte eine gültige Adresse mit https:// eingeben.'}return''}
+if(t==2)return!v[0]?'Der Netzwerkname fehlt.':(v[2]!='offen'&&!v[1])?'Das Passwort fehlt (oder wähle „offen“).':'';
+if(t==3)return!v[0]?'Der Name fehlt.':(!v[1]&&!v[2])?'Gib Telefon oder E-Mail an.':(v[1]&&!/^[+()\d\s\/-]{3,}$/.test(v[1]))?'Die Telefonnummer sieht ungültig aus.':(v[2]&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v[2]))?'Die E-Mail-Adresse sieht ungültig aus.':'';
+if(t==4)return!v[0]?'Der Titel fehlt.':(!v[1]||isNaN(new Date(v[1])))?'Bitte Datum und Uhrzeit wählen.':'';return''}
+const packF=(t,v)=>[...new TextEncoder().encode(t==0?v[0]:v.join(UT))];
+/*FOTO*/
+function otsu(g){const h=new Float64Array(256);for(let i=0;i<g.length;i++)h[g[i]|0]++;let tot=g.length,sum=0;for(let i=0;i<256;i++)sum+=i*h[i];
+let wb=0,sb=0,best=0,t=128;for(let i=0;i<256;i++){wb+=h[i];if(!wb)continue;const wf=tot-wb;if(!wf)break;sb+=i*h[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)**2;if(v>best){best=v;t=i}}return t}
+function findQuads(g,w,h,t){const m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=g[i]<t?1:0;
+const lab=new Uint8Array(w*h),st=new Int32Array(w*h),out=[];
+for(let s=0;s<w*h;s++){if(!m[s]||lab[s])continue;let sp=0,cnt=0,x0=w,x1=0,y0=h,y1=0,mnS=1e9,mxS=-1e9,mnD=1e9,mxD=-1e9;const P=[null,null,null,null];
+st[sp++]=s;lab[s]=1;
+while(sp){const p=st[--sp],x=p%w,y=(p/w)|0;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+const su=x+y,df=x-y;if(su<mnS){mnS=su;P[0]=[x,y]}if(df>mxD){mxD=df;P[1]=[x,y]}if(su>mxS){mxS=su;P[2]=[x,y]}if(df<mnD){mnD=df;P[3]=[x,y]}
+if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=1;st[sp++]=p-1}if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=1;st[sp++]=p+1}
+if(y>0&&m[p-w]&&!lab[p-w]){lab[p-w]=1;st[sp++]=p-w}if(y<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=1;st[sp++]=p+w}}
+const bw=x1-x0+1,bh=y1-y0+1,asp=bw/bh,fill=cnt/(bw*bh);if(bw<28||bh<28||fill>.82||asp<.5||asp>2)continue;out.push({a:bw*bh,P,e:x0<=1||y0<=1||x1>=w-2||y1>=h-2})}
+return out.sort((a,b)=>b.a-a.a).slice(0,5).map(o=>{o.P.edge=o.e;return o.P})}
+function homog(dst,src){const A=[];dst.forEach(([u,v],i)=>{const[x,y]=src[i];A.push([u,v,1,0,0,0,-u*x,-v*x,x],[0,0,0,u,v,1,-u*y,-v*y,y])});
+for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];
+for(let r=0;r<8;r++)if(r!=c){const f=A[r][c]/A[c][c];for(let k=c;k<9;k++)A[r][k]-=f*A[c][k]}}
+return A.map((r,i)=>r[8]/r[i])}
+const R=900,MG=40;
+function warp(cv,q){const w=cv.width,h=cv.height,sd=cv.getContext('2d').getImageData(0,0,w,h).data,S=R-2*MG;
+const H=homog([[MG,MG],[MG+S,MG],[MG+S,MG+S],[MG,MG+S]],q),o=document.createElement('canvas');o.width=o.height=R;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,R,R);
+const im=g.getImageData(0,0,R,R),d=im.data;
+for(let v=MG-2;v<MG+S+2;v++)for(let u=MG-2;u<MG+S+2;u++){const z=H[6]*u+H[7]*v+1,x=(H[0]*u+H[1]*v+H[2])/z,y=(H[3]*u+H[4]*v+H[5])/z;
+if(x<0||y<0||x>=w-1||y>=h-1)continue;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,i=4*(yi*w+xi),j=4*(v*R+u);
+for(let c=0;c<3;c++)d[j+c]=(sd[i+c]*(1-fx)+sd[i+4+c]*fx)*(1-fy)+(sd[i+4*w+c]*(1-fx)+sd[i+4*w+4+c]*fx)*fy}
+g.putImageData(im,0,0);return o}
+function rot90(cv){const o=document.createElement('canvas');o.width=o.height=R;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,R,R);
+const a=cv.getContext('2d').getImageData(0,0,R,R).data,im=g.getImageData(0,0,R,R),b=im.data;
+for(let y=0;y<R;y++)for(let x=0;x<R;x++){const i=4*(y*R+x),j=4*(x*R+(R-1-y));b[j]=a[i];b[j+1]=a[i+1];b[j+2]=a[i+2];b[j+3]=255}
+g.putImageData(im,0,0);return o}
+const NM=['Schwarz','Weiß','Rot','Grün','Blau','Cyan','Magenta','Gelb'];
+function edgeP(cv,q,cp){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,L=Math.max(6,Math.round(cp*.8)),G=j=>(d[j]+d[j+1]+d[j+2])/3;let tot=0,cnt=0;
+const px=(x,y)=>{if(x<0||y<0||x>=w-1||y>=h-1)return null;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,i=4*(yi*w+xi);return(G(i)*(1-fx)+G(i+4)*fx)*(1-fy)+(G(i+4*w)*(1-fx)+G(i+4*w+4)*fx)*fy};
+const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;
+for(let s=0;s<4;s++){const A=q[s],B=q[(s+1)%4],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);if(len<10)continue;let nx=dy/len,ny=-dx/len;if((A[0]-cx)*nx+(A[1]-cy)*ny<0){nx=-nx;ny=-ny}
+const p=new Float32Array(2*L+1);let n=0,bad=false;for(let t=.2;t<=.8&&!bad;t+=.02){n++;for(let k=-L;k<=L;k++){const v=px(A[0]+dx*t-nx*k,A[1]+dy*t-ny*k);if(v==null){bad=true;break}p[k+L]+=v}}
+if(bad)continue;let lo=1e9,hi=-1e9;for(let k=0;k<p.length;k++){p[k]/=n;lo=Math.min(lo,p[k]);hi=Math.max(hi,p[k])}if(hi-lo<20)continue;
+let a=-1,b=-1;for(let k=0;k<p.length;k++){const v=(p[k]-lo)/(hi-lo);if(a<0&&v<.9)a=k;if(v<.1){b=k;break}}if(a>=0&&b>=0){tot+=b-a;cnt++}}
+return cnt?tot/cnt/cp:null}
+function measure(a){const m={},q=a.q;
+if(q){const D=(i,j)=>Math.hypot(q[i][0]-q[j][0],q[i][1]-q[j][1]),sd=[D(0,1),D(1,2),D(2,3),D(3,0)];m.side=sd.reduce((x,y)=>x+y)/4;m.skew=Math.max(...sd)/Math.max(1,Math.min(...sd));m.edge=!!q.edge}
+const l=a.loc;if(l){m.N=l.N;m.fit=l.fit;m.px=m.side/l.N;{const M=l.N-4,wh=new Uint8Array(M*M),seen=new Uint8Array(M*M);for(let i=0;i<M*M;i++)wh[i]=l.read(i)==1?1:0;let big=0;for(let i=0;i<M*M;i++){if(!wh[i]||seen[i])continue;let c=0;const st=[i];seen[i]=1;while(st.length){const p=st.pop();c++;const x=p%M,y=(p/M)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=M||Y>=M)continue;const q=Y*M+X;if(wh[q]&&!seen[q]){seen[q]=1;st.push(q)}}}if(c>big)big=c}m.glare=big/(M*M)}{const G=v=>(v[0]+v[1]+v[2])/3;m.paper=G(l.ref[1]);m.contrast=G(l.ref[1])-G(l.ref[0])}m.uneven=l.uneven;
+let md=1e9,pr=null;for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const dd=Math.hypot(l.ref[i][0]-l.ref[j][0],l.ref[i][1]-l.ref[j][1],l.ref[i][2]-l.ref[j][2]);if(dd<md){md=dd;pr=[i,j]}}
+m.sep=md/Math.max(1,m.contrast);m.pair=pr;if(q&&a.cv)m.blur=edgeP(a.cv,q,m.px)}
+return m}
+function hints(m,dg){const H=[];
+if(m.edge)H.push('Der Code ist wahrscheinlich am Bildrand abgeschnitten. Halte ihn ganz mit weißem Rand ins Bild.');
+else if(m.fit>1)H.push('Im gefundenen Bereich ist kein Farbcode zu erkennen. Vielleicht ist es ein anderer dunkler Rahmen, oder der Code ist zu klein.');
+else{
+if(m.px&&m.px<5)H.push('Der Code ist im Bild sehr klein (etwa '+Math.round(m.px)+' Pixel pro Zelle). Gehe näher heran.');
+else{const unsh=m.blur!=null&&m.blur>.7;
+if(unsh)H.push('Das Bild ist wahrscheinlich unscharf oder verwackelt. Halte die Kamera ruhig und lass sie scharf stellen.');
+if(m.glare>.1)H.push('Auf dem Code liegt wahrscheinlich eine Spiegelung (ein großer heller Fleck). Kippe das Papier oder Handy leicht, bis sie weg ist.');
+if(!unsh&&m.contrast!=null&&(m.contrast<110||m.paper<120))H.push('Das Bild ist wahrscheinlich zu dunkel oder kontrastarm. Nimm es mit mehr Licht auf.');
+if(m.sep!=null&&m.sep<.5&&m.pair)H.push('Die Farben '+NM[m.pair[0]]+' und '+NM[m.pair[1]]+' sind im Bild schwer zu unterscheiden. Besseres, neutrales Licht kann helfen.');
+if(m.uneven>.18)H.push('Möglicherweise ist das Licht ungleichmäßig. Beleuchte den Code gleichmäßig, ohne Schatten.');
+if(m.skew>1.5)H.push('Der Code ist sehr schräg fotografiert. Halte die Kamera möglichst gerade über den Code.')}}
+if(dg&&dg.stage==0&&dg.gc<90)H.push('Das ganze Bild hat wenig Kontrast. Wahrscheinlich ist es zu dunkel.');
+if(dg&&dg.stage==3)H.push('Der Code wurde gelesen, ist aber kein 8-Farben-Code dieser App (vielleicht ein älterer Testcode).');
+if(!H.length)H.push(dg&&dg.stage==0?'Es wurde kein Rahmen erkannt. Ist der ganze Code samt weißem Rand im Bild, groß genug, und der Hintergrund hell genug?':'Eine eindeutige Ursache ließ sich nicht feststellen. Versuche: näher heran, gerade von oben, mehr Licht, ruhig halten.');
+return H.slice(0,3)}
+const MSG=['Kein Code im Bild gefunden.','Ein Rahmen wurde gefunden, aber das Raster ließ sich nicht lesen.'];
+function readPhoto(cv,fast){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h),hs=new Uint32Array(256);
+for(let i=0;i<w*h;i++){g[i]=d[4*i]*.3+d[4*i+1]*.59+d[4*i+2]*.11;hs[g[i]]++}
+const pc=p=>{let s=0;for(let i=0;i<256;i++){s+=hs[i];if(s>=p*w*h)return i}return 255};
+const t0=otsu(g),dg={stage:0,w,h,gc:pc(.99)-pc(.02)};
+for(const f of fast?[1]:[1,.8,1.2])for(const q of findQuads(g,w,h,t0*f).slice(0,fast?2:5)){let rc;try{rc=warp(cv,q)}catch(e){continue}
+if(dg.stage<1)dg.stage=1;
+for(let r=0;r<4;r++){let loc=null;try{loc=locate(rc);const res=decode(loc);res.m=measure({q,loc,rc,cv});return{res,rc}}
+catch(e){const st=e.st||1;if(st>=dg.stage)Object.assign(dg,{stage:st,q,loc,rc,err:e,cv})}
+rc=rot90(rc)}}
+const m=dg.q?measure(dg):{},e=new Error(dg.stage>=2?dg.err.message:MSG[dg.stage]);e.stage=dg.stage;e.hints=hints(m,dg);e.m=m;throw e}
+const txt=r=>new TextDecoder().decode(new Uint8Array(r.payload));
+function readAll(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+for(let i=0;i<w*h;i++)g[i]=d[4*i]*.3+d[4*i+1]*.59+d[4*i+2]*.11;
+const t0=otsu(g),ok=new Map();let fails=[];
+for(const f of [1,.8,1.2]){if(ok.size>=3)break;fails=[];for(const q of findQuads(g,w,h,t0*f)){let rc;try{rc=warp(cv,q)}catch(e){continue}
+const dg={stage:1,w,h,gc:0};let hit=false;
+for(let r=0;r<4&&!hit;r++){try{const loc=locate(rc),res=decode(loc);res.m=measure({q,loc,rc,cv});if(!ok.has(txt(res)))ok.set(txt(res),res);hit=true}
+catch(e){const st=e.st||1;if(st>=dg.stage)Object.assign(dg,{stage:st,q,loc:null,rc,err:e,cv})}rc=rot90(rc)}
+if(!hit&&dg.q)fails.push(dg)}}
+return{ok,fails}}
+/*UI*/
+const $=s=>document.querySelector(s),CAM=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),TN=TY.slice(0,5);
+let gen=null,cur=null,pend=null,timer,seq=0,stream=null,stimer=null,lastHint=0,sess='',tor=false,batch=[];
+function tab(n){[1,2,3,4].forEach(i=>{$('#p'+i).classList.toggle('hide',i!=n);$('#t'+i).classList.toggle('on',i==n)});if(n!=2)scanStop();if(n==4)drawHist()}
+[1,2,3,4].forEach(n=>$('#t'+n).onclick=()=>tab(n));
+const later=()=>{clearTimeout(timer);timer=setTimeout(make,150)};
+TN.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.n;$('#typ').append(o)});
+function drawFields(){const t=TN[+$('#typ').value];$('#flds').replaceChildren(...t.f.map(([lab,kind,opt],i)=>{const w=document.createElement('div'),l=document.createElement('label');l.textContent=lab;l.htmlFor='f'+i;let el;
+if(kind=='area'){el=document.createElement('textarea');el.maxLength=2000}else if(kind=='sel'){el=document.createElement('select');opt.forEach(o=>{const x=document.createElement('option');x.textContent=o;el.append(x)})}else{el=document.createElement('input');el.type=kind||'text'}
+el.id='f'+i;el.addEventListener('input',later);el.addEventListener('change',later);w.append(l,el);return w}));make()}
+const vals=t=>TN[t].f.map((_,i)=>($('#f'+i).value||'').replace(/\u001f/g,'').trim());
+const FW=[[2,'komprimiert'],[4,'Kurzlink'],[9,'verschlüsselt']];
+async function make(){const my=++seq,t=+$('#typ').value,v=vals(t),err=check(t,v),info=$('#info'),cv=$('#orig'),em=$('#encm').value,ecc=$('#ecc').value/100;
+$('#eccv').textContent=Math.round(ecc*100)+' %';$('#keybox').classList.toggle('hide',!em);$('#kl').textContent=em=='pw'?'Passwort':'Schlüssel';$('#nk').classList.toggle('hide',em!='key');$('#kcb').classList.toggle('hide',em!='key');$('#kc').classList.add('hide');
+$('#kn').textContent=em=='pw'?'Mindestens 6 Zeichen. Wer es nicht kennt, kann den Inhalt nicht lesen. Die App speichert es nicht.':'Ohne diesen Schlüssel kann niemand den Inhalt lesen. Gib ihn getrennt vom Code weiter. Die App speichert ihn nicht.';
+const none=m=>{['orig','dl','sh','exp'].forEach(i=>$('#'+i).classList.add('hide'));info.textContent=m;gen=null};
+if(err)return none(err);
+const sec=em=='key'?keyBytes($('#key').value):$('#key').value;
+if(em=='key'&&!sec.length)return none('Der Schlüssel ist ungültig. Er braucht 26 Zeichen (A–Z, 2–7).');
+if(em=='pw'&&sec.length<6)return none('Das Passwort braucht mindestens 6 Zeichen.');
+try{const p=await prepare(t,v,{enc:em,secret:sec});if(my!=seq)return;const g=build(p.type,p.payload,p.flags,ecc,14);gen=g;g.src={t,v,em};
+cv.width=g.cv.width;cv.height=g.cv.height;cv.getContext('2d').drawImage(g.cv,0,0);cv.classList.remove('hide');$('#dl').classList.remove('hide');$('#sh').classList.toggle('hide',!navigator.canShare);$('#exp').classList.remove('hide');
+const fw=FW.filter(([m])=>p.flags&m).map(x=>x[1]);
+info.textContent=g.N+' × '+g.N+' Zellen, '+g.L+' Bytes'+(fw.length?' ('+fw.join(', ')+')':'')+', '+g.B+(g.B>1?' Blöcke':' Block')+', Sicherheitsnetz '+g.ns+' Bytes je Block. Format Version 1.';minWarn()}
+catch(e){none(e.message)}}
+['ecc','key'].forEach(i=>$('#'+i).addEventListener('input',later));$('#typ').onchange=drawFields;$('#encm').onchange=()=>{if($('#encm').value=='key'&&!$('#key').value)newKey();if($('#encm').value=='pw')$('#key').value='';make()};
+const newKey=()=>{$('#key').value=keyStr([...crypto.getRandomValues(new Uint8Array(16))])};
+if(!CR){$('#encm').disabled=true}
+$('#nk').onclick=()=>{newKey();make()};$('#ck').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('#key').value);
+$('#kcb').onclick=async()=>{const kb=keyBytes($('#key').value);if(!kb.length)return;const p=await prepare(5,kb,{}),g=build(5,p.payload,p.flags,.3,14),c=$('#kc');c.width=g.cv.width;c.height=g.cv.height;c.getContext('2d').drawImage(g.cv,0,0);c.classList.remove('hide')};
+/* Verlauf */
+function hist(e){const h=ls.get('fc_h',[]);e.time=Date.now();e.fav=false;h.unshift(e);ls.set('fc_h',h.filter((x,i)=>x.fav||i<60))}
+function logCreated(){if(!gen||gen.logged)return;gen.logged=true;const s=gen.src;hist({k:'erstellt',t:s.t,title:s.em?'(verschlüsselt)':(s.v[0]||'').slice(0,40),fields:(!s.em&&s.t!=2)?s.v:null})}
+function drawHist(){const h=ls.get('fc_h',[]),ul=$('#hs');$('#hn').textContent=h.length?'':'Noch nichts im Verlauf.';
+ul.replaceChildren(...h.map((e,i)=>{const li=document.createElement('li');li.style.cssText='border-bottom:1px solid var(--line);padding:8px 0';const d=document.createElement('div');d.textContent=(e.fav?'★ ':'')+e.k+' · '+(TN[e.t]?TN[e.t].n:'Code')+' · '+e.title;const t=document.createElement('div');t.className='note';t.style.margin='2px 0 6px';t.textContent=new Date(e.time).toLocaleString('de-DE');
+const mk=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.style.cssText='padding:6px 10px;margin-right:6px';b.onclick=f;return b};
+li.append(d,t,mk(e.fav?'Stern weg':'Stern',()=>{h[i].fav=!h[i].fav;ls.set('fc_h',h);drawHist()}),mk('Löschen',()=>{h.splice(i,1);ls.set('fc_h',h);drawHist()}));
+if(e.fields)li.append(mk('Neu erstellen',()=>{tab(1);$('#typ').value=String(e.t);drawFields();e.fields.forEach((x,j)=>{$('#f'+j).value=x});make()}));return li}))}
+$('#hc').onclick=()=>{ls.set('fc_h',[]);drawHist()};
+/* Export */
+function minWarn(){if(!gen)return;const cm=+$('#cm').value||5,cell=cm*10/(gen.N+4),mn=ls.get('fc_min',null);
+$('#mw').textContent='Zellgröße bei '+cm+' cm: '+cell.toFixed(2)+' mm. '+(mn?(cell<mn.cellmm?'Achtung: Dein Druck-Test brauchte mindestens '+mn.cellmm.toFixed(2)+' mm. Drucke größer.':'Dein Druck-Test verlangt mindestens '+mn.cellmm.toFixed(2)+' mm. Das passt.'):'Mache den Druck-Test, um deine Mindestgröße zu erfahren.')}
+$('#cm').addEventListener('input',minWarn);
+function toSvg(g,cm){const n=g.N+4,by={};g.cells.forEach(([x,y,i])=>{if(i!=1)(by[i]=by[i]||[]).push('M'+(x+2)+' '+(y+2)+'h1v1h-1z')});
+return'<svg xmlns="http://www.w3.org/2000/svg" width="'+cm+'cm" height="'+cm+'cm" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><rect width="'+n+'" height="'+n+'" fill="#fff"/>'+Object.entries(by).map(([i,d])=>'<path fill="rgb('+P8[i]+')" d="'+d.join('')+'"/>').join('')+'</svg>'}
+const dlFile=(n,m,x)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:m}));a.download=n;a.click()};
+$('#svg').onclick=()=>{if(!gen)return;logCreated();dlFile('farbcode.svg','image/svg+xml',toSvg(gen,Math.min(19,Math.max(1,+$('#cm').value||5))))};
+const printNow=()=>{document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),1500)};
+$('#lab').onclick=()=>{if(!gen)return;logCreated();const cm=Math.min(19,Math.max(1,+$('#cm').value||5)),W=1240,H=1754,a=gen.args,cell=Math.max(2,Math.floor(cm*W/21/(gen.N+4))),b=build(a[0],a[1],a[2],a[3],cell),w=b.cv.width,gap=40,mg=60,cols=Math.max(1,Math.floor((W-2*mg+gap)/(w+gap))),rows=Math.max(1,Math.floor((H-2*mg+gap)/(w+gap))),n=Math.min(Math.max(1,+$('#cn').value||1),cols*rows),c=$('#pc');
+c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=false;for(let i=0;i<n;i++)g.drawImage(b.cv,mg+(i%cols)*(w+gap),mg+Math.floor(i/cols)*(w+gap));
+$('#mw').textContent='Gedruckt: '+n+' Code(s), je '+(w/W*210).toFixed(0)+' mm breit (höchstens '+cols*rows+' passen auf den Bogen).';printNow()};
+function png(cb){const a=gen.args;build(a[0],a[1],a[2],a[3],28).cv.toBlob(cb,'image/png')}
+$('#dl').onclick=()=>gen&&(logCreated(),png(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='farbcode.png';a.click()}));
+$('#sh').onclick=()=>gen&&(logCreated(),png(b=>{const f=new File([b],'farbcode.png',{type:'image/png'});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{})}));
+/* Lesen */
+function showHints(a){$('#hl').replaceChildren(...a.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))}
+function borderline(r){const cap=r.ns>>1;if(r.fixed<Math.max(1,Math.ceil(cap*.6)))return[];return['Das Foto war grenzwertig: Das Sicherheitsnetz musste '+r.fixed+' von höchstens '+cap+' Bytes je Block reparieren.'].concat(hints(r.m,null).filter(t=>!t.startsWith('Eine eindeutige'))).slice(0,3)}
+function resShow(st,cls){$('#res').classList.remove('hide');$('#state').textContent=st;$('#state').className=cls||'';$('#out').replaceChildren();showHints([]);$('#kbox2').classList.add('hide')}
+function fail(e){resShow('Nicht lesbar','bad');$('#out').textContent=e.message||'Das Bild konnte nicht gelesen werden.';showHints(e.hints||[])}
+function linkCheck(x){let u;try{u=new URL(x)}catch(e){return null}if(!/^https?:$/.test(u.protocol))return null;const w=[],h=u.hostname;
+if(u.protocol=='http:')w.push('Die Verbindung ist nicht verschlüsselt (http).');
+if(/^\d+\.\d+\.\d+\.\d+$/.test(h)||h.includes(':'))w.push('Die Adresse ist eine Zahlenadresse statt eines Namens.');
+if(h.includes('xn--'))w.push('Der Name enthält Sonderzeichen, die täuschen können.');
+if(u.username||u.password)w.push('Vor dem @ stehen Zugangsdaten, ein häufiger Trick.');
+if(/^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|ow\.ly|buff\.ly|cutt\.ly|rebrand\.ly|t\.ly)$/.test(h))w.push('Das ist ein Kurzlink. Das echte Ziel siehst du erst nach dem Öffnen.');
+if(h.split('.').length>4)w.push('Der Name hat ungewöhnlich viele Teile.');return{host:h,href:u.href,warns:w}}
+function render(t,by){const o=$('#out'),s=new TextDecoder().decode(new Uint8Array(by)),v=t==0?[s]:s.split(UT),c=x=>(x||'').replace(/[\r\n]/g,' ');o.replaceChildren();
+const row=(k,val,href)=>{const d=document.createElement('div');if(k){const b=document.createElement('b');b.textContent=k+': ';d.append(b)}if(href){const a=document.createElement('a');a.href=href;a.textContent=val;a.rel='noopener noreferrer';d.append(a)}else d.append(val);o.append(d)};
+const act=(l,fn)=>{const b=document.createElement('button');b.textContent=l;b.onclick=fn;b.style.marginTop='8px';b.style.marginRight='8px';o.append(b)};
+const file=(n,m,x)=>()=>dlFile(n,m,x),cp=x=>()=>navigator.clipboard&&navigator.clipboard.writeText(x);
+if(t==1){const lc=linkCheck(v[0]);if(!lc){row('Text',v[0]);act('Kopieren',cp(v[0]))}else{const b=row('Domain',lc.host);lc.warns.forEach(w=>{const d=document.createElement('div');d.textContent='⚠ '+w;d.style.color='var(--bad)';o.append(d)});row('Adresse',lc.href);act(lc.warns.length?'Trotzdem öffnen':'Öffnen',()=>window.open(lc.href,'_blank','noopener,noreferrer'));act('Link kopieren',cp(lc.href))}}
+else if(t==2){row('Netzwerk',v[0]);row('Sicherheit',v[2]||'');row('Passwort',v[1]||'(keins)');act('Passwort kopieren',cp(v[1]||''))}
+else if(t==3){row('Name',v[0]);if(v[1])row('Telefon',v[1],'tel:'+v[1].replace(/[^\d+]/g,''));if(v[2])row('E-Mail',v[2],'mailto:'+encodeURIComponent(v[2]).replace('%40','@'));
+act('Kontakt speichern',file('kontakt.vcf','text/vcard','BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+c(v[0])+'\r\n'+(v[1]?'TEL:'+c(v[1])+'\r\n':'')+(v[2]?'EMAIL:'+c(v[2])+'\r\n':'')+'END:VCARD\r\n'))}
+else if(t==4){const d=new Date(v[1]),ok=!isNaN(d),p=x=>String(x).padStart(2,'0'),f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
+row('Termin',v[0]);row('Beginn',ok?d.toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}):v[1]);if(v[2])row('Ort',v[2]);
+if(ok)act('Termin speichern',file('termin.ics','text/calendar','BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:'+c(v[0])+'\r\nDTSTART:'+f(d)+'\r\nDTEND:'+f(new Date(+d+36e5))+(v[2]?'\r\nLOCATION:'+c(v[2]):'')+'\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'))}
+else if(t==5){row('Schlüssel',keyStr(by));row('','Der Schlüssel ist für diese Sitzung gemerkt. Scanne jetzt den verschlüsselten Code.')}
+else{row('',s);act('Text kopieren',cp(s))}}
+function logRead(u){const s=new TextDecoder().decode(new Uint8Array(u.bytes)),v=u.type==0?[s]:s.split(UT);hist({k:'gelesen',t:u.type,title:(v[0]||'').slice(0,40),fields:null})}
+async function showContent(u){if(u.type==5){sess=keyStr(u.bytes);if(pend){await tryKey(sess,pend);return}render(5,u.bytes);return}render(u.type,u.bytes);logRead(u)}
+async function tryKey(str,res){res=res||pend;if(!res)return;const pw=res.flags&8,sec=pw?str:keyBytes(str);
+try{const u=await unpack(res,sec);pend=null;$('#kbox2').classList.add('hide');cur=res;$('#state').textContent='Gelesen';$('#state').className='ok';showHints([]);render(u.type,u.bytes);logRead(u)}
+catch(e){$('#out').textContent=(pw?'Das Passwort passt':'Der Schlüssel passt')+' nicht, oder der Code wurde verändert.'}}
+async function show(res){cur=res;resShow('Gelesen','ok');showHints(borderline(res));let u;try{u=await unpack(res,null)}catch(e){fail(new Error('Der Inhalt konnte nicht entpackt werden.'));return}
+if(u.sigSkipped)showHints(['Dieser Code trägt eine Signatur, die diese App nicht mehr prüft.']);
+if(u.need){pend=res;$('#kbox2').classList.remove('hide');$('#rl').textContent=u.need=='pw'?'Passwort':'Schlüssel';$('#out').textContent='Dieser Code ist verschlüsselt. Gib '+(u.need=='pw'?'das Passwort':'den Schlüssel')+' ein oder scanne den Schlüssel-Code.';if(u.need=='key'&&sess)await tryKey(sess,res);return}
+await showContent(u)}
+$('#dec').onclick=()=>tryKey($('#rkey').value);
+/* Stapel */
+async function sumOf(r){try{const u=await unpack(r,null);if(u.need)return'(verschlüsselt)';const s=new TextDecoder().decode(new Uint8Array(u.bytes)),v=r.type==0?[s]:s.split(UT);return(TN[r.type]?TN[r.type].n:'Code')+': '+(v[0]||'').slice(0,60)}catch(e){return'(nicht lesbar)'}}
+async function addBatch(r){const k=r.payload.join(',');if(batch.some(b=>b.k==k))return false;batch.push({k,t:await sumOf(r)});drawBatch();return true}
+function drawBatch(){$('#bc').classList.toggle('hide',!batch.length);$('#bn').textContent=batch.length+' Code(s) gesammelt';$('#bl').replaceChildren(...batch.map(b=>{const l=document.createElement('li');l.textContent=b.t;return l}))}
+$('#bcp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(batch.map(b=>b.t).join('\n'));$('#bsv').onclick=()=>dlFile('farbcodes.txt','text/plain',batch.map(b=>b.t).join('\n'));$('#bcl').onclick=()=>{batch=[];drawBatch()};
+function allOrThrow(c){const x=readAll(c);if(!x.ok.size){const f=x.fails[x.fails.length-1],e=new Error('Kein Code lesbar.');e.stage=f?f.stage:0;e.hints=f?hints(measure(f),f):['Es wurde kein Rahmen erkannt. Ist alles im Bild?'];throw e}return x}
+function loadImg(file,ok,no){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{ok(im)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{no();URL.revokeObjectURL(u)};im.src=u}
+function canv(im,max){const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,sc=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c}
+function tryRead(im,fn){let last;try{return fn(canv(im,1800))}catch(e){last=e}if(Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)>1800){try{return fn(canv(im,2800))}catch(e2){if((e2.stage||0)>=(last.stage||0))last=e2}}throw last}
+async function lesen(file){if(!file)return;resShow('Lese …','');await new Promise(r=>setTimeout(r,40));
+loadImg(file,async im=>{try{if($('#bt').checked){const x=tryRead(im,allOrThrow);let n=0;for(const r of x.ok.values())if(await addBatch(r))n++;resShow('Gelesen','ok');$('#out').textContent=n+' neue(r) Code(s) hinzugefügt, '+batch.length+' insgesamt.'}else await show(tryRead(im,c=>readPhoto(c)).res)}catch(e){fail(e)}},()=>fail(new Error('Das Bild konnte nicht geöffnet werden.')))}
+$('#f1').onchange=e=>{lesen(e.target.files[0]);e.target.value=''};$('#f2').onchange=e=>{lesen(e.target.files[0]);e.target.value=''};
+/* Live-Kamera: nur sichtbar, wenn der Browser sie freigibt */
+const camMsg=m=>{const n=$('#camnote');n.textContent=m;n.classList.toggle('hide',!m)};let permState='';
+const DENIED='Der Kamerazugriff ist blockiert. Tippe in der Adressleiste auf das Schloss- oder Einstellungssymbol, erlaube dort die Kamera für diese Seite und tippe dann erneut auf „Live-Kamera starten“. Oder nutze „Foto aufnehmen“.';
+function camWhy(){if(window.self!==window.top)return'Die Seite läuft eingebettet (zum Beispiel in einer Vorschau). Dort ist die Kamera oft gesperrt. Öffne die App direkt im Browser oder speichere die Datei und öffne sie von dort. „Foto aufnehmen“ funktioniert trotzdem.';
+if(window.isSecureContext===false)return'Der Browser gibt die Kamera nur auf sicheren Seiten frei (https oder eine lokal gespeicherte Datei). Speichere die App als Datei und öffne sie direkt im Browser. „Foto aufnehmen“ funktioniert trotzdem.';
+return'Dieser Browser bietet keinen Kamerazugriff an. „Foto aufnehmen“ funktioniert trotzdem.'}
+async function camState(){try{const p=await navigator.permissions.query({name:'camera'}),up=()=>{permState=p.state;$('#live').textContent=p.state=='denied'?'Live-Kamera (blockiert, Hilfe)':'Live-Kamera starten';camMsg(p.state=='prompt'?'Beim ersten Start fragt dein Browser, ob die Seite die Kamera nutzen darf. Tippe dann auf „Erlauben“.':p.state=='denied'?DENIED:'')};up();p.onchange=up}catch(e){}}
+if(!CAM)camMsg(camWhy());else camState();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)scanStop()});
+function scanStop(){clearTimeout(stimer);stimer=null;tor=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#scan').classList.add('hide');$('#live').classList.remove('hide')}
+async function scanStart(){if(!CAM){camMsg(camWhy());return}if(permState=='denied'){camMsg(DENIED);return}
+const hint=$('#sh2');camMsg('');$('#scan').classList.remove('hide');$('#live').classList.add('hide');hint.textContent=permState=='prompt'?'Bitte tippe im Fenster deines Browsers auf „Erlauben“ …':'Kamera wird gestartet …';
+try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});const v=$('#vd');v.srcObject=stream;await v.play();hint.textContent='Halte den ganzen Code samt weißem Rand ins Bild.';
+const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};$('#tb').classList.toggle('hide',!cp.torch);$('#zr').classList.toggle('hide',!cp.zoom);
+if(cp.zoom){const z=$('#zm');z.min=cp.zoom.min;z.max=cp.zoom.max;z.step=cp.zoom.step||.1;z.value=cp.zoom.min}
+$('#tb').onclick=()=>{tor=!tor;tr.applyConstraints({advanced:[{torch:tor}]}).catch(()=>{})};$('#zm').oninput=e=>tr.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{});scanLoop()}
+catch(e){const n=e&&e.name;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;scanStop();
+camMsg(n=='NotAllowedError'||n=='PermissionDeniedError'?DENIED:n=='NotFoundError'||n=='OverconstrainedError'?'Es wurde keine Kamera gefunden. Nutze „Foto aufnehmen“.':n=='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt. Schließe sie und versuche es erneut.':'Die Kamera konnte nicht gestartet werden. '+camWhy())}}
+async function scanLoop(){if(!stream)return;const v=$('#vd');let wait=150;
+if(v.videoWidth){const sc=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);
+try{const r=readPhoto(c,true);if($('#bt').checked){const nw=await addBatch(r.res);$('#sh2').textContent=nw?'Gelesen: '+batch.length+' Code(s) gesammelt. Weiter zum nächsten.':'Diesen Code hast du schon.';wait=900}else{scanStop();await show(r.res);return}}
+catch(e){const n=Date.now();if(n-lastHint>1200){lastHint=n;$('#sh2').textContent=(e.stage>=2&&e.hints)?e.hints[0]:'Suche den Code … Halte ihn ganz mit weißem Rand ins Bild.'}}}
+if(stream)stimer=setTimeout(scanLoop,wait)}
+$('#live').onclick=scanStart;$('#stop').onclick=scanStop;
+/* Selbsttest */
+$('#st').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!gen)return;const out=$('#str');out.textContent='Prüfe …';
+loadImg(f,im=>{try{const r=tryRead(im,c=>readPhoto(c)).res,same=JSON.stringify(r.payload)==JSON.stringify(gen.args[1]),cap=Math.max(1,r.ns>>1),used=r.fixed/cap;
+out.textContent=!same?'Gelesen, aber es ist ein anderer Code als der erstellte.':used<.25?'Sicher lesbar. Nur '+r.fixed+' von '+cap+' reparierbaren Bytes je Block genutzt.':used<.6?'Lesbar, aber mit wenig Reserve ('+r.fixed+' von '+cap+'). Drucke etwas größer oder nimm besseres Licht.':'Nur knapp lesbar ('+r.fixed+' von '+cap+'). Drucke den Code größer.';
+if(same&&used>=.25)out.textContent+=' '+hints(r.m,null).filter(t=>!t.startsWith('Eine eindeutige')).join(' ')}catch(er){out.textContent='Nicht lesbar. '+((er.hints||[]).join(' '))}},()=>{out.textContent='Das Bild konnte nicht geöffnet werden.'})};
+/* Druck-Test */
+const TT={GROSS:640,MITTEL:380,KLEIN:220},tby=l=>[...new TextEncoder().encode('TESTBOGEN '+l+' – Farbcode Druck-Test 1234567890')],tcell=l=>Math.max(2,Math.floor(TT[l]/(build(0,tby(l),0,.3,2).N+4)));
+function sheet(){const W=1240,H=1754,c=$('#sheet');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.font='bold 36px sans-serif';g.fillText('Farbcode-Testbogen',60,90);g.font='24px sans-serif';g.fillText('In 100 % drucken (nicht auf Seite anpassen), dann den Ausdruck fotografieren.',60,135);
+const put=(lab,x,y)=>{const b=build(0,tby(lab),0,.3,tcell(lab));g.imageSmoothingEnabled=false;g.drawImage(b.cv,x,y);g.fillStyle='#000';g.font='22px sans-serif';g.fillText(lab,x,y+b.cv.height+30)};
+put('GROSS',300,200);put('MITTEL',100,960);put('KLEIN',700,960);
+g.font='20px sans-serif';NM.forEach((n,i)=>{const x=60+i*145;g.fillStyle='rgb('+P8[i]+')';g.fillRect(x,1450,120,120);g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(x,1450,120,120);g.fillStyle='#000';g.fillText(n,x,1600)});
+$('#sheetBox').classList.remove('hide');$('#pr').classList.remove('hide')}
+$('#mk3').onclick=sheet;$('#pr').onclick=()=>{const sh=$('#sheet'),c=$('#pc');c.width=sh.width;c.height=sh.height;c.getContext('2d').drawImage(sh,0,0);printNow()};window.addEventListener('afterprint',()=>document.body.classList.remove('pr'));
+const li=t=>{const l=document.createElement('li');l.textContent=t;$('#rep').append(l)};
+function report(x){$('#rep').replaceChildren();const CM={GROSS:'etwa 11 cm',MITTEL:'etwa 6,5 cm',KLEIN:'etwa 3,7 cm'},ord=['GROSS','MITTEL','KLEIN'],got={};
+for(const[t,r]of x.ok){const l=ord.find(o=>t.includes(o));if(l)got[l]=r}
+ord.forEach(l=>{const r=got[l];li(r?l+' ('+CM[l]+'): gelesen, '+Math.round(r.m.px)+' Pixel pro Zelle, Sicherheitsnetz '+r.fixed+' von '+(r.ns>>1)+' Bytes genutzt.':l+' ('+CM[l]+'): nicht lesbar.')});
+const sm=[...ord].reverse().find(l=>got[l]);li(sm?'Kleinster lesbarer Code: '+sm+'. Drucke Codes mindestens '+CM[sm]+' groß (bei 100 %).':'Kein Code war lesbar.');
+if(sm){const mm=tcell(sm)/1240*210*1.25;ls.set('fc_min',{cellmm:mm,label:sm});li('Gespeichert: Zellen mindestens '+mm.toFixed(2)+' mm (mit 25 % Reserve). Die Erstellen-Seite warnt jetzt bei zu kleinem Druck.')}
+const ref=got.GROSS||got.MITTEL||got.KLEIN;
+if(ref){const m=ref.m;li('Farbtrennung im Ausdruck: '+Math.round(m.sep*100)+' % vom Ideal'+(m.pair?' (am engsten: '+NM[m.pair[0]]+' und '+NM[m.pair[1]]+')':'')+(m.sep<.5?'. Riskant: Prüfe Druckerfarben und Licht.':m.sep<.7?'. Geht, aber mit wenig Reserve.':'. Gut.'));
+if(m.blur>.7||m.glare>.1||m.uneven>.18||m.skew>1.5)hints(m,null).forEach(t=>li('Hinweis: '+t))}
+if(x.fails.length&&!(got.GROSS&&got.MITTEL&&got.KLEIN)){const f=x.fails[x.fails.length-1];hints(measure(f),f).slice(0,2).forEach(t=>li('Zum nicht lesbaren Code: '+t))}}
+function diag(file){if(!file)return;$('#rep').replaceChildren();li('Werte aus …');setTimeout(()=>loadImg(file,im=>{try{report(tryRead(im,allOrThrow))}catch(e){$('#rep').replaceChildren();li('Kein Code lesbar.');(e.hints||[]).forEach(t=>li('Hinweis: '+t))}},()=>{$('#rep').replaceChildren();li('Das Bild konnte nicht geöffnet werden.')}),40)}
+$('#g1').onchange=e=>{diag(e.target.files[0]);e.target.value=''};$('#g2').onchange=e=>{diag(e.target.files[0]);e.target.value=''};
+$('#save').onclick=()=>dlFile('farbcode-app.html','text/html','<!doctype html>\n'+document.documentElement.outerHTML);
+drawFields();
+</script></body></html>
