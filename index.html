@@ -44,7 +44,11 @@ input[type=number],input[type=text],input[type=url],input[type=tel],input[type=e
 .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:12px 0}.chk input{margin-top:5px}
 .vid{position:relative;margin-top:10px}.vid video{width:100%;border-radius:8px;background:#000;display:block}.gd{position:absolute;inset:12%;border:3px solid rgba(255,255,255,.85);border-radius:8px;pointer-events:none}
 #out a{color:var(--acc)}#out div{margin-bottom:4px}#rep{margin:12px 0 0;padding-left:20px}#rep li{margin-bottom:6px}
-@page{margin:0}#pa{display:none}@media print{body.pr main>*{display:none!important}body.pr main>#pa{display:block!important}body.pr{padding:0;background:#fff}#pa canvas{width:210mm;height:297mm;display:block;border:0;border-radius:0}}
+@page{margin:0}#pa{display:none}@media print{body.pr main>*{display:none!important}body.pr main>#pa{display:block!important}body.pr{padding:0;background:#fff}#pa canvas{width:210mm;height:297mm;display:block;border:0;border-radius:0;break-after:page}#pa canvas:last-child{break-after:auto}}
+
+.qb{height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}#qf{height:100%;width:0;background:#d93a3a;transition:width .2s,background .2s}
+#fs{position:fixed;inset:0;z-index:9998;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}#fs canvas{border:0;border-radius:0;width:auto;height:auto;max-width:none}
+#fsx{margin-top:10px;background:#fff;color:#777;border:1px solid #ddd;padding:6px 14px;font-size:.85rem}
 </style><script src="zugang.js"></script>
 <script>
 (function(){const Z=window.ZUGANG;if(!Z||!Z.an)return;let ok=null;try{ok=localStorage.getItem('fc_ok')}catch(e){}if(ok===Z.hash)return;
@@ -66,33 +70,49 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
 </head>
 <body><main>
 <h1>Farbcode</h1>
-<div class="tabs" style="grid-template-columns:repeat(3,1fr)" role="tablist"><button id="t1" class="on" role="tab">Erstellen</button><button id="t2" role="tab">Lesen</button><button id="t3" role="tab">Druck</button></div>
+<div class="tabs" style="grid-template-columns:repeat(2,1fr)" role="tablist"><button id="t2" class="on" role="tab">Lesen</button><button id="t1" role="tab">Erstellen</button></div>
 
-<section id="p1">
+<section id="p1" class="hide">
 <div class="card">
 <label for="typ">Inhalt</label><select id="typ"></select>
+<div id="cf">
 <div id="flds"></div>
 <label for="ecc">Sicherheitsnetz <span class="val" id="eccv"></span></label>
 <input type="range" id="ecc" min="10" max="60" value="30">
 <label for="encm">Verschlüsselung</label><select id="encm"><option value="">Aus</option><option value="key">Zufallsschlüssel</option><option value="pw">Passwort</option></select>
 <div id="keybox" class="hide"><label for="key" id="kl">Schlüssel</label><input id="key" autocomplete="off" spellcheck="false">
 <div class="row" style="margin-top:0"><button id="nk">Neuer Schlüssel</button><button id="ck">Kopieren</button></div><p class="note" id="kn"></p>
-<button id="kcb" style="width:100%;margin-top:8px">Schlüssel als Farbcode zeigen</button><canvas id="kc" class="hide" style="margin-top:8px"></canvas></div>
+<button id="kcb" style="width:100%;margin-top:8px">Schlüssel als Farbcode zeigen</button><canvas id="kc" class="hide" style="margin-top:8px"></canvas><button id="kfs" class="hide" style="width:100%;margin-top:8px">Schlüssel-Code im Vollbild</button></div>
 </div>
-<div class="card"><canvas id="orig" class="hide"></canvas><p class="note" id="info"></p><div class="row"><button id="dl" class="hide">Als Bild speichern</button><button id="sh" class="hide">Teilen</button></div></div>
+</div>
+<div class="card" id="oc"><canvas id="orig" class="hide"></canvas><p class="note" id="info"></p><div class="row"><button id="dl" class="hide">Als Bild speichern</button><button id="sh" class="hide">Teilen</button></div><button id="fsb" class="hide" style="width:100%;margin-top:8px">Vollbild-Anzeige</button></div>
 <div class="card hide" id="exp"><label for="cm">Druckgröße in cm (mit weißem Rand)</label><input id="cm" type="number" value="5" min="1" max="19" step="0.5">
 <label for="cn">Anzahl auf dem Bogen</label><input id="cn" type="number" value="1" min="1" max="60"><p class="note" id="mw"></p>
 <div class="row" style="margin-top:0"><button id="svg">Als SVG speichern</button><button id="lab">Drucken / als PDF</button></div>
 <label class="btn" style="margin-top:12px">Selbsttest: Code fotografieren<input type="file" accept="image/*" capture="environment" id="st"></label><p class="note" id="str"></p></div>
+<div id="se" class="hide"><div class="card">
+<label for="sp">Text (Anfang)</label><input id="sp" maxlength="100" autocomplete="off" placeholder="zum Beispiel: Kiste ">
+<div class="row" style="margin-top:0"><div><label for="s0">Erste Zahl</label><input id="s0" type="number" value="1" min="0" max="999999"></div><div><label for="sn">Anzahl</label><input id="sn" type="number" value="12" min="1" max="500"></div></div>
+<label for="sd">Stellen (mit führenden Nullen)</label><input id="sd" type="number" value="3" min="1" max="6">
+<label for="sc">Druckgröße je Code in cm (mit weißem Rand)</label><input id="sc" type="number" value="4" min="1.5" max="19" step="0.5">
+<label class="chk"><input type="checkbox" id="st2" checked><span>Text unter dem Code mitdrucken</span></label>
+<p class="note" id="si"></p><canvas id="sv" class="hide"></canvas><p class="note" id="sw"></p>
+<button id="sprint" style="width:100%;margin-top:8px">Drucken / als PDF</button></div></div>
+<div id="dt" class="hide">
+<div class="card"><p style="margin-top:0">Der Testbogen enthält drei Codes in verschiedenen Größen und die 8 Farben. Drucke ihn in 100 %, fotografiere den Ausdruck und lass die App auswerten, was bei deinem Drucker und Licht noch lesbar ist. Das Ergebnis dient danach als Mindestgröße.</p>
+<div class="row"><button id="mk3">Testbogen erzeugen</button><button id="pr" class="hide">Drucken</button></div></div>
+<div id="sheetBox" class="card hide"><canvas id="sheet"></canvas></div>
+<div class="card"><div class="row" style="margin-top:0"><label class="btn" style="margin:0">Ausdruck fotografieren<input type="file" accept="image/*" capture="environment" id="g1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="g2"></label></div><ul id="rep"></ul></div>
+</div>
 </section>
 
-<section id="p2" class="hide">
+<section id="p2">
 <div class="card">
 <div class="row" style="margin-top:0"><label class="btn" style="margin:0">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="f1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="f2"></label></div>
 <label for="rm" style="margin-top:12px">Was möchtest du lesen?</label><select id="rm"><option value="both">Farbcode, QR und Barcodes</option><option value="color">Nur Farbcode</option><option value="bar">Nur QR und Barcodes</option></select><p class="note hide" id="bdnote"></p>
 <button id="live" style="width:100%;margin-top:8px">Live-Kamera starten</button>
 <p class="note hide" id="camnote"></p>
-<div id="scan" class="hide"><div class="vid"><video id="vd" playsinline muted></video><div class="gd"></div></div><p class="note" id="sh2"></p>
+<div id="scan" class="hide"><div class="vid"><video id="vd" playsinline muted></video><div class="gd"></div><canvas id="ov" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;pointer-events:none"></canvas></div><div class="qb"><div id="qf"></div></div><p class="note" id="sh2"></p>
 <div class="row"><button id="tb" class="hide">Taschenlampe</button><div id="zr" class="hide"><label for="zm" style="margin:0">Zoom</label><input type="range" id="zm"></div></div>
 <button id="stop" style="width:100%;margin-top:8px">Stoppen</button></div>
 <label class="chk"><input type="checkbox" id="bt"><span>Stapel-Modus: Codes sammeln (bei Fotos auch mehrere Codes pro Bild)</span></label>
@@ -105,16 +125,11 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
 <div class="card hide" id="bc"><b id="bn"></b><ul id="bl"></ul><div class="row"><button id="bcp">Liste kopieren</button><button id="bsv">Als Datei speichern</button></div><button id="bcl" style="width:100%;margin-top:8px">Liste leeren</button></div>
 </section>
 
-<section id="p3" class="hide">
-<div class="card"><p style="margin-top:0">Der Testbogen enthält drei Codes in verschiedenen Größen und die 8 Farben. Drucke ihn in 100 %, fotografiere den Ausdruck und lass die App auswerten, was bei deinem Drucker und Licht noch lesbar ist. Das Ergebnis dient danach als Mindestgröße.</p>
-<div class="row"><button id="mk3">Testbogen erzeugen</button><button id="pr" class="hide">Drucken</button></div></div>
-<div id="sheetBox" class="card hide"><canvas id="sheet"></canvas></div>
-<div class="card"><div class="row" style="margin-top:0"><label class="btn" style="margin:0">Ausdruck fotografieren<input type="file" accept="image/*" capture="environment" id="g1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="g2"></label></div><ul id="rep"></ul></div>
-</section>
 
 <div class="card"><button id="save" style="width:100%">Diese App als Datei speichern (offline)</button>
 <p class="note">Speichere die Datei auf dem Handy und öffne sie später direkt daraus. Dann brauchst du kein Internet. Am einfachsten geht das mit Chrome auf Android.</p></div>
-<p class="note" style="text-align:center;margin:8px 0 0">Version 2026-12-04b</p>
+<p class="note" style="text-align:center;margin:8px 0 0">Version 2026-12-05</p>
+<div id="fs" class="hide"><canvas id="fsc"></canvas><button id="fsx">Schließen</button></div>
 <div id="pa"><canvas id="pc"></canvas></div>
 </main>
 <script>
@@ -298,10 +313,10 @@ const pc=p=>{let s=0;for(let i=0;i<256;i++){s+=hs[i];if(s>=p*w*h)return i}return
 const t0=otsu(g),dg={stage:0,w,h,gc:pc(.99)-pc(.02)};
 for(const f of fast?[1]:[1,.8,1.2])for(const q of findQuads(g,w,h,t0*f).slice(0,fast?2:5)){let rc;try{rc=warp(cv,q)}catch(e){continue}
 if(dg.stage<1)dg.stage=1;
-for(let r=0;r<4;r++){let loc=null;try{loc=locate(rc);const res=decode(loc);res.m=measure({q,loc,rc,cv});return{res,rc}}
+for(let r=0;r<4;r++){let loc=null;try{loc=locate(rc);const res=decode(loc);res.m=measure({q,loc,rc,cv});res.q=q;return{res,rc}}
 catch(e){const st=e.st||1;if(st>=dg.stage)Object.assign(dg,{stage:st,q,loc,rc,err:e,cv})}
 rc=rot90(rc)}}
-const m=dg.q?measure(dg):{},e=new Error(dg.stage>=2?dg.err.message:MSG[dg.stage]);e.stage=dg.stage;e.hints=hints(m,dg);e.m=m;throw e}
+const m=dg.q?measure(dg):{},e=new Error(dg.stage>=2?dg.err.message:MSG[dg.stage]);e.stage=dg.stage;e.hints=hints(m,dg);e.m=m;e.q=dg.q;throw e}
 const txt=r=>new TextDecoder().decode(new Uint8Array(r.payload));
 function readAll(cv){const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
 for(let i=0;i<w*h;i++)g[i]=d[4*i]*.3+d[4*i+1]*.59+d[4*i+2]*.11;
@@ -315,25 +330,26 @@ return{ok,fails}}
 /*UI*/
 const $=s=>document.querySelector(s),CAM=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),TN=TY.slice(0,5);
 let gen=null,cur=null,pend=null,timer,seq=0,stream=null,stimer=null,lastHint=0,sess='',tor=false,batch=[];
-function tab(n){[1,2,3].forEach(i=>{$('#p'+i).classList.toggle('hide',i!=n);$('#t'+i).classList.toggle('on',i==n)});if(n!=2)scanStop()}
-[1,2,3].forEach(n=>$('#t'+n).onclick=()=>tab(n));
+function tab(n){[1,2].forEach(i=>{$('#p'+i).classList.toggle('hide',i!=n);$('#t'+i).classList.toggle('on',i==n)});if(n!=2)scanStop()}
+[1,2].forEach(n=>$('#t'+n).onclick=()=>tab(n));
 const later=()=>{clearTimeout(timer);timer=setTimeout(make,150)};
 TN.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.n;$('#typ').append(o)});
-function drawFields(){const t=TN[+$('#typ').value];$('#flds').replaceChildren(...t.f.map(([lab,kind,opt],i)=>{const w=document.createElement('div'),l=document.createElement('label');l.textContent=lab;l.htmlFor='f'+i;let el;
+for(const[v,t]of[['se','Serien-Etiketten (Text + Zahlen)'],['dt','Drucktest (Testbogen)']]){const o=document.createElement('option');o.value=v;o.textContent=t;$('#typ').append(o)}
+function drawFields(){const md=$('#typ').value,dt=md=='dt',se=md=='se';['cf','oc'].forEach(i=>$('#'+i).classList.toggle('hide',dt||se));$('#dt').classList.toggle('hide',!dt);$('#se').classList.toggle('hide',!se);if(dt||se){$('#exp').classList.add('hide');if(se)sePreview();return}const t=TN[+$('#typ').value];$('#flds').replaceChildren(...t.f.map(([lab,kind,opt],i)=>{const w=document.createElement('div'),l=document.createElement('label');l.textContent=lab;l.htmlFor='f'+i;let el;
 if(kind=='area'){el=document.createElement('textarea');el.maxLength=2000}else if(kind=='sel'){el=document.createElement('select');opt.forEach(o=>{const x=document.createElement('option');x.textContent=o;el.append(x)})}else{el=document.createElement('input');el.type=kind||'text'}
 el.id='f'+i;el.addEventListener('input',later);el.addEventListener('change',later);w.append(l,el);return w}));make()}
 const vals=t=>TN[t].f.map((_,i)=>($('#f'+i).value||'').replace(/\u001f/g,'').trim());
 const FW=[[2,'komprimiert'],[4,'Kurzlink'],[9,'verschlüsselt']];
-async function make(){const my=++seq,t=+$('#typ').value,v=vals(t),err=check(t,v),info=$('#info'),cv=$('#orig'),em=$('#encm').value,ecc=$('#ecc').value/100;
-$('#eccv').textContent=Math.round(ecc*100)+' %';$('#keybox').classList.toggle('hide',!em);$('#kl').textContent=em=='pw'?'Passwort':'Schlüssel';$('#nk').classList.toggle('hide',em!='key');$('#kcb').classList.toggle('hide',em!='key');$('#kc').classList.add('hide');
+async function make(){if(['dt','se'].includes($('#typ').value))return;const my=++seq,t=+$('#typ').value,v=vals(t),err=check(t,v),info=$('#info'),cv=$('#orig'),em=$('#encm').value,ecc=$('#ecc').value/100;
+$('#eccv').textContent=Math.round(ecc*100)+' %';$('#keybox').classList.toggle('hide',!em);$('#kl').textContent=em=='pw'?'Passwort':'Schlüssel';$('#nk').classList.toggle('hide',em!='key');$('#kcb').classList.toggle('hide',em!='key');$('#kc').classList.add('hide');$('#kfs').classList.add('hide');
 $('#kn').textContent=em=='pw'?'Mindestens 6 Zeichen. Wer es nicht kennt, kann den Inhalt nicht lesen. Die App speichert es nicht.':'Ohne diesen Schlüssel kann niemand den Inhalt lesen. Gib ihn getrennt vom Code weiter. Die App speichert ihn nicht.';
-const none=m=>{['orig','dl','sh','exp'].forEach(i=>$('#'+i).classList.add('hide'));info.textContent=m;gen=null};
+const none=m=>{['orig','dl','sh','fsb','exp'].forEach(i=>$('#'+i).classList.add('hide'));info.textContent=m;gen=null};
 if(err)return none(err);
 const sec=em=='key'?keyBytes($('#key').value):$('#key').value;
 if(em=='key'&&!sec.length)return none('Der Schlüssel ist ungültig. Er braucht 26 Zeichen (A–Z, 2–7).');
 if(em=='pw'&&sec.length<6)return none('Das Passwort braucht mindestens 6 Zeichen.');
 try{const p=await prepare(t,v,{enc:em,secret:sec});if(my!=seq)return;const g=build(p.type,p.payload,p.flags,ecc,14);gen=g;g.src={t,v,em};
-cv.width=g.cv.width;cv.height=g.cv.height;cv.getContext('2d').drawImage(g.cv,0,0);cv.classList.remove('hide');$('#dl').classList.remove('hide');$('#sh').classList.toggle('hide',!navigator.canShare);$('#exp').classList.remove('hide');
+cv.width=g.cv.width;cv.height=g.cv.height;cv.getContext('2d').drawImage(g.cv,0,0);cv.classList.remove('hide');$('#dl').classList.remove('hide');$('#fsb').classList.remove('hide');$('#sh').classList.toggle('hide',!navigator.canShare);$('#exp').classList.remove('hide');
 const fw=FW.filter(([m])=>p.flags&m).map(x=>x[1]);
 info.textContent=g.N+' × '+g.N+' Zellen, '+g.L+' Bytes'+(fw.length?' ('+fw.join(', ')+')':'')+', '+g.B+(g.B>1?' Blöcke':' Block')+', Sicherheitsnetz '+g.ns+' Bytes je Block. Format Version 1.';minWarn()}
 catch(e){none(e.message)}}
@@ -341,17 +357,18 @@ catch(e){none(e.message)}}
 const newKey=()=>{$('#key').value=keyStr([...crypto.getRandomValues(new Uint8Array(16))])};
 if(!CR){$('#encm').disabled=true}
 $('#nk').onclick=()=>{newKey();make()};$('#ck').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('#key').value);
-$('#kcb').onclick=async()=>{const kb=keyBytes($('#key').value);if(!kb.length)return;const p=await prepare(5,kb,{}),g=build(5,p.payload,p.flags,.3,14),c=$('#kc');c.width=g.cv.width;c.height=g.cv.height;c.getContext('2d').drawImage(g.cv,0,0);c.classList.remove('hide')};
+$('#kcb').onclick=async()=>{const kb=keyBytes($('#key').value);if(!kb.length)return;const p=await prepare(5,kb,{}),g=build(5,p.payload,p.flags,.3,14),c=$('#kc');c.width=g.cv.width;c.height=g.cv.height;c.getContext('2d').drawImage(g.cv,0,0);c.classList.remove('hide');kgen=g;$('#kfs').classList.remove('hide')};
 try{localStorage.removeItem('fc_h')}catch(e){}
 /* Export */
 function minWarn(){if(!gen)return;const cm=+$('#cm').value||5,cell=cm*10/(gen.N+4),mn=ls.get('fc_min',null);
-$('#mw').textContent='Zellgröße bei '+cm+' cm: '+cell.toFixed(2)+' mm. '+(mn?(cell<mn.cellmm?'Achtung: Dein Druck-Test brauchte mindestens '+mn.cellmm.toFixed(2)+' mm. Drucke größer.':'Dein Druck-Test verlangt mindestens '+mn.cellmm.toFixed(2)+' mm. Das passt.'):'Mache den Druck-Test, um deine Mindestgröße zu erfahren.')}
+$('#mw').textContent='Zellgröße bei '+cm+' cm: '+cell.toFixed(2)+' mm. '+(mn?(cell<mn.cellmm?'Achtung: Dein Druck-Test brauchte mindestens '+mn.cellmm.toFixed(2)+' mm. Drucke größer.':'Dein Druck-Test verlangt mindestens '+mn.cellmm.toFixed(2)+' mm. Das passt.'):'Mache den Drucktest (Erstellen, Inhalt: Drucktest), um deine Mindestgröße zu erfahren.')}
 $('#cm').addEventListener('input',minWarn);
 function toSvg(g,cm){const n=g.N+4,by={};g.cells.forEach(([x,y,i])=>{if(i!=1)(by[i]=by[i]||[]).push('M'+(x+2)+' '+(y+2)+'h1v1h-1z')});
 return'<svg xmlns="http://www.w3.org/2000/svg" width="'+cm+'cm" height="'+cm+'cm" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><rect width="'+n+'" height="'+n+'" fill="#fff"/>'+Object.entries(by).map(([i,d])=>'<path fill="rgb('+P8[i]+')" d="'+d.join('')+'"/>').join('')+'</svg>'}
 const dlFile=(n,m,x)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:m}));a.download=n;a.click()};
 $('#svg').onclick=()=>{if(!gen)return;dlFile('farbcode.svg','image/svg+xml',toSvg(gen,Math.min(19,Math.max(1,+$('#cm').value||5))))};
-const printNow=()=>{document.body.classList.add('pr');window.print();setTimeout(()=>document.body.classList.remove('pr'),1500)};
+const prClean=()=>{document.body.classList.remove('pr');$('#pa').querySelectorAll('.xp').forEach(x=>x.remove())};
+const printNow=()=>{document.body.classList.add('pr');window.print();setTimeout(prClean,120000)};
 $('#lab').onclick=()=>{if(!gen)return;const cm=Math.min(19,Math.max(1,+$('#cm').value||5)),W=1240,H=1754,a=gen.args,cell=Math.max(2,Math.floor(cm*W/21/(gen.N+4))),b=build(a[0],a[1],a[2],a[3],cell),w=b.cv.width,gap=40,mg=60,cols=Math.max(1,Math.floor((W-2*mg+gap)/(w+gap))),rows=Math.max(1,Math.floor((H-2*mg+gap)/(w+gap))),n=Math.min(Math.max(1,+$('#cn').value||1),cols*rows),c=$('#pc');
 c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=false;for(let i=0;i<n;i++)g.drawImage(b.cv,mg+(i%cols)*(w+gap),mg+Math.floor(i/cols)*(w+gap));
 $('#mw').textContent='Gedruckt: '+n+' Code(s), je '+(w/W*210).toFixed(0)+' mm breit (höchstens '+cols*rows+' passen auf den Bogen).';printNow()};
@@ -363,7 +380,7 @@ const BN={qr_code:'QR-Code',ean_13:'EAN-13',ean_8:'EAN-8',upc_a:'UPC-A',upc_e:'U
 const BDHINT='Dieser Browser kann QR- und Barcodes nicht lesen. Chrome auf Android und am Computer kann es. Auf dem iPhone liest die normale Kamera-App QR-Codes.';
 let BD=null;
 async function bd(){if(BD!==null)return BD;try{if(!('BarcodeDetector' in window)){BD=false;return BD}const f=await BarcodeDetector.getSupportedFormats();BD=new BarcodeDetector(f&&f.length?{formats:f}:undefined)}catch(e){BD=false}return BD}
-async function barRead(src){const d=await bd();if(!d)return[];try{return(await d.detect(src)).filter(x=>x.rawValue).map(x=>({fmt:x.format,raw:x.rawValue}))}catch(e){return[]}}
+async function barRead(src){const d=await bd();if(!d)return[];try{return(await d.detect(src)).filter(x=>x.rawValue).map(x=>({fmt:x.format,raw:x.rawValue,pts:x.cornerPoints?x.cornerPoints.map(p=>[p.x,p.y]):null}))}catch(e){return[]}}
 function wifiParse(x){const m=/^WIFI:(.*)$/i.exec(x);if(!m)return null;const parts=[],f={};let b='',esc=false;
 for(const c of m[1]){if(esc){b+=c;esc=false}else if(c=='\\')esc=true;else if(c==';'){parts.push(b);b=''}else b+=c}if(b)parts.push(b);
 parts.forEach(p=>{const i=p.indexOf(':');if(i>0)f[p.slice(0,i).toUpperCase()]=p.slice(i+1)});
@@ -435,7 +452,7 @@ return'Dieser Browser bietet keinen Kamerazugriff an. „Foto aufnehmen“ funkt
 async function camState(){try{const p=await navigator.permissions.query({name:'camera'}),up=()=>{permState=p.state;$('#live').textContent=p.state=='denied'?'Live-Kamera (blockiert, Hilfe)':'Live-Kamera starten';camMsg(p.state=='prompt'?'Beim ersten Start fragt dein Browser, ob die Seite die Kamera nutzen darf. Tippe dann auf „Erlauben“.':p.state=='denied'?DENIED:'')};up();p.onchange=up}catch(e){}}
 if(!CAM)camMsg(camWhy());else camState();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)scanStop()});
-function scanStop(){clearTimeout(stimer);stimer=null;tor=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#scan').classList.add('hide');$('#live').classList.remove('hide')}
+function scanStop(){clearTimeout(stimer);stimer=null;tor=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#scan').classList.add('hide');$('#live').classList.remove('hide');try{const o=$('#ov');o.getContext('2d').clearRect(0,0,o.width,o.height);$('#qf').style.width='0'}catch(e){}}
 async function scanStart(){if(!CAM){camMsg(camWhy());return}if(permState=='denied'){camMsg(DENIED);return}
 const hint=$('#sh2');camMsg('');$('#scan').classList.remove('hide');$('#live').classList.add('hide');hint.textContent=permState=='prompt'?'Bitte tippe im Fenster deines Browsers auf „Erlauben“ …':'Kamera wird gestartet …';
 try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});const v=$('#vd');v.srcObject=stream;await v.play();hint.textContent='Halte den ganzen Code samt weißem Rand ins Bild.';
@@ -444,16 +461,51 @@ if(cp.zoom){const z=$('#zm');z.min=cp.zoom.min;z.max=cp.zoom.max;z.step=cp.zoom.
 $('#tb').onclick=()=>{tor=!tor;tr.applyConstraints({advanced:[{torch:tor}]}).catch(()=>{})};$('#zm').oninput=e=>tr.applyConstraints({advanced:[{zoom:+e.target.value}]}).catch(()=>{});scanLoop()}
 catch(e){const n=e&&e.name;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;scanStop();
 camMsg(n=='NotAllowedError'||n=='PermissionDeniedError'?DENIED:n=='NotFoundError'||n=='OverconstrainedError'?'Es wurde keine Kamera gefunden. Nutze „Foto aufnehmen“.':n=='NotReadableError'?'Die Kamera wird gerade von einer anderen App benutzt. Schließe sie und versuche es erneut.':'Die Kamera konnte nicht gestartet werden. '+camWhy())}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let lastQ=0;
+function drawOv(poly,col,vw,vh){const c=$('#ov');if(c.width!=vw||c.height!=vh){c.width=vw;c.height=vh}const g=c.getContext('2d');g.clearRect(0,0,vw,vh);if(!poly)return;g.lineWidth=Math.max(4,vw/160);g.lineJoin='round';g.strokeStyle=col;g.fillStyle=col+'33';g.beginPath();poly.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke()}
+function quality(m,st){if(st<1)return{s:.05,t:'Suche den Code … Halte ihn ganz mit weißem Rand ins Bild.'};
+if(m.edge)return{s:.2,t:'Der Code ist am Rand abgeschnitten. Halte ihn ganz ins Bild.'};
+const size=m.px?Math.min(1,m.px/9):.4,sharp=m.blur!=null?1-Math.min(1,m.blur/.8):.7,light=m.contrast!=null?Math.min(1,m.contrast/140):.7;let s=size*.45+sharp*.3+light*.25;if(st>=2)s=Math.max(s,.35);
+return{s,t:size<.55?'Gehe näher heran.':sharp<.5?'Halte ruhig, die Kamera stellt scharf.':light<.5?'Mehr Licht nötig.':m.glare>.1?'Spiegelung auf dem Code: Winkel leicht ändern.':'Fast geschafft, halte ruhig.'}}
+function setQ(s,t){$('#qf').style.width=Math.round(s*100)+'%';$('#qf').style.background=s<.35?'#d93a3a':s<.7?'#e0a100':'#2f9e5b';const n=Date.now();if(n-lastQ>500||s>=1){lastQ=n;$('#sh2').textContent=t}}
 async function scanLoop(){if(!stream)return;const v=$('#vd');let wait=150;
-if(v.videoWidth){const m=$('#rm').value,bt=$('#bt').checked;let done=false;
-if(m!='color'){const bars=await barRead(v);if(bars.length){done=true;if(bt){let n=0;for(const b of bars)if(await addBar(b))n++;$('#sh2').textContent=n?'Gelesen: '+batch.length+' Code(s) gesammelt. Weiter zum nächsten.':'Diesen Code hast du schon.';wait=900}else{scanStop();resShow('Gelesen','ok');renderCode(bars[0].fmt,bars[0].raw);return}}}
-if(!done&&m!='bar'){const sc=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);
-try{const r=readPhoto(c,true);if(bt){const nw=await addBatch(r.res);$('#sh2').textContent=nw?'Gelesen: '+batch.length+' Code(s) gesammelt. Weiter zum nächsten.':'Diesen Code hast du schon.';wait=900}else{scanStop();await show(r.res);return}}
-catch(e){const n=Date.now();if(n-lastHint>1200){lastHint=n;$('#sh2').textContent=(e.stage>=2&&e.hints)?e.hints[0]:'Suche den Code … Halte ihn ganz mit weißem Rand ins Bild.'}}}
-else if(!done){const n=Date.now();if(n-lastHint>1200){lastHint=n;$('#sh2').textContent=(await bd())?'Suche QR- oder Barcode … Halte ihn ganz ins Bild.':BDHINT}}}
+if(v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,m=$('#rm').value,bt=$('#bt').checked;let done=false;
+if(m!='color'){const bars=await barRead(v);if(bars.length){done=true;drawOv(bars[0].pts,'#2f9e5b',vw,vh);setQ(1,'Gelesen');if(bt){let n=0;for(const b of bars)if(await addBar(b))n++;$('#sh2').textContent=n?'Gelesen: '+batch.length+' Code(s) gesammelt. Weiter zum nächsten.':'Diesen Code hast du schon.';wait=900}else{await sleep(350);scanStop();resShow('Gelesen','ok');renderCode(bars[0].fmt,bars[0].raw);return}}}
+if(!done&&m!='bar'){const sc=Math.min(1,800/Math.max(vw,vh)),c=document.createElement('canvas');c.width=Math.round(vw*sc);c.height=Math.round(vh*sc);c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);const up=q=>q?q.map(([x,y])=>[x/sc,y/sc]):null;
+try{const r=readPhoto(c,true);drawOv(up(r.res.q),'#2f9e5b',vw,vh);setQ(1,'Gelesen');if(bt){const nw=await addBatch(r.res);$('#sh2').textContent=nw?'Gelesen: '+batch.length+' Code(s) gesammelt. Weiter zum nächsten.':'Diesen Code hast du schon.';wait=900}else{await sleep(350);scanStop();await show(r.res);return}}
+catch(e){drawOv(up(e.q),e.stage>=2?'#f08a24':'#e0a100',vw,vh);const qq=quality(e.m||{},e.stage||0);setQ(qq.s,qq.t)}}
+else if(!done){drawOv(null,'',vw,vh);setQ(.05,(await bd())?'Suche QR- oder Barcode … Halte ihn ganz ins Bild.':BDHINT)}}
 if(stream)stimer=setTimeout(scanLoop,wait)}
 bd().then(d=>{if(!d){$('#bdnote').textContent=BDHINT+' Farbcodes funktionieren trotzdem.';$('#bdnote').classList.remove('hide')}});
 $('#live').onclick=scanStart;$('#stop').onclick=scanStop;
+/* Vollbild-Anzeige */
+let wl=null,fsBuild=null,kgen=null;
+function fsDraw(){const dpr=window.devicePixelRatio||1,avail=Math.min(window.innerWidth,window.innerHeight-60)*.98,c=$('#fsc');let g=fsBuild(2);const cell=Math.max(2,Math.floor(avail*dpr/(g.N+4)));g=fsBuild(cell);c.width=g.cv.width;c.height=g.cv.height;c.style.width=(c.width/dpr)+'px';c.style.height=(c.height/dpr)+'px';c.getContext('2d').drawImage(g.cv,0,0)}
+async function fsOpen(fn){fsBuild=fn;const o=$('#fs');o.classList.remove('hide');fsDraw();try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}try{if(o.requestFullscreen)await o.requestFullscreen()}catch(e){}}
+function fsClose(){$('#fs').classList.add('hide');if(wl){wl.release().catch(()=>{});wl=null}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('#fsb').onclick=()=>gen&&fsOpen(cell=>{const a=gen.args;return build(a[0],a[1],a[2],a[3],cell)});
+$('#kfs').onclick=()=>kgen&&fsOpen(cell=>build(kgen.args[0],kgen.args[1],kgen.args[2],kgen.args[3],cell));
+$('#fsx').onclick=fsClose;$('#fs').addEventListener('click',e=>{if(e.target.id!='fsc')fsClose()});
+window.addEventListener('resize',()=>{if(!$('#fs').classList.contains('hide'))fsDraw()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#fs').classList.contains('hide'))fsClose()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#fs').classList.contains('hide')&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})});
+/* Serien-Etiketten: ein Text plus laufende Zahlen */
+function serial(){const pre=$('#sp').value.replace(/\u001f/g,''),s0=Math.max(0,Math.floor(+$('#s0').value||0)),n=Math.min(500,Math.max(1,Math.floor(+$('#sn').value||1))),d=Math.min(6,Math.max(1,Math.floor(+$('#sd').value||1))),cm=Math.min(19,Math.max(1.5,+$('#sc').value||4));
+return{n,cm,cap:$('#st2').checked,texts:Array.from({length:n},(_,i)=>pre+String(s0+i).padStart(d,'0'))}}
+function layoutOf(o,N){const W=1240,H=1754,mg=60,gap=30,cell=Math.max(2,Math.floor(o.cm*W/21/(N+4))),w=cell*(N+4),h=w+(o.cap?40:0),cols=Math.max(1,Math.floor((W-2*mg+gap)/(w+gap))),rows=Math.max(1,Math.floor((H-2*mg+gap)/(h+gap))),per=cols*rows;return{W,H,mg,gap,cell,w,h,cols,rows,per,pages:Math.ceil(o.n/per),mm:w/W*210,cellmm:cell/W*210}}
+function minNote(c){const mn=ls.get('fc_min',null);return mn?(c<mn.cellmm?' Achtung: Dein Drucktest brauchte mindestens '+mn.cellmm.toFixed(2)+' mm. Drucke größer.':' Dein Drucktest verlangt mindestens '+mn.cellmm.toFixed(2)+' mm. Das passt.'):' Mache den Drucktest, um deine Mindestgröße zu erfahren.'}
+async function sePreview(){const o=serial(),info=$('#si');try{const p=await prepare(0,[o.texts[0]],{}),g=build(0,p.payload,p.flags,.3,10),c=$('#sv');c.width=g.cv.width;c.height=g.cv.height;c.getContext('2d').drawImage(g.cv,0,0);c.classList.remove('hide');
+const L=layoutOf(o,g.N);info.textContent='Beispiel: '+o.texts[0]+(o.n>1?', '+o.texts[1]+(o.n>2?' … '+o.texts[o.n-1]:''):'')+'. '+o.n+' Codes, '+L.per+' pro Seite, '+L.pages+' Seite(n), Zellen '+L.cellmm.toFixed(2)+' mm.'+minNote(L.cellmm)}catch(e){$('#sv').classList.add('hide');info.textContent=e.message}}
+let tse;['sp','s0','sn','sd','sc','st2'].forEach(id=>['input','change'].forEach(ev=>$('#'+id).addEventListener(ev,()=>{clearTimeout(tse);tse=setTimeout(sePreview,200)})));
+$('#sprint').onclick=async()=>{const o=serial(),out=$('#sw');out.textContent='Erzeuge Codes …';await sleep(30);
+try{const pr=[];let N=0;for(const t of o.texts){const p=await prepare(0,[t],{});pr.push(p);N=Math.max(N,build(0,p.payload,p.flags,.3,2).N)}
+const L=layoutOf(o,N);if(L.pages>30)throw new Error('Das wären '+L.pages+' Seiten. Wähle weniger Codes oder kleinere Codes.');
+const pa=$('#pa');pa.querySelectorAll('.xp').forEach(x=>x.remove());
+for(let k=0;k<L.pages;k++){const c=k==0?$('#pc'):document.createElement('canvas');if(k)c.className='xp';c.width=L.W;c.height=L.H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,L.W,L.H);g.imageSmoothingEnabled=false;
+for(let j=0;j<L.per;j++){const i=k*L.per+j;if(i>=o.n)break;const b=build(0,pr[i].payload,pr[i].flags,.3,L.cell),x=L.mg+(j%L.cols)*(L.w+L.gap),y=L.mg+Math.floor(j/L.cols)*(L.h+L.gap);g.drawImage(b.cv,x,y);
+if(o.cap){let fs=Math.min(26,Math.floor(L.w/9));g.font='bold '+fs+'px sans-serif';while(g.measureText(o.texts[i]).width>L.w&&fs>10){fs--;g.font='bold '+fs+'px sans-serif'}g.fillStyle='#000';g.textAlign='center';g.textBaseline='top';g.fillText(o.texts[i],x+L.w/2,y+L.w+6)}}
+if(k)pa.append(c)}
+out.textContent=o.n+' Codes auf '+L.pages+' Seite(n), je '+L.mm.toFixed(0)+' mm breit, Zellen '+L.cellmm.toFixed(2)+' mm.'+minNote(L.cellmm);printNow()}catch(e){out.textContent=e.message}};
 /* Selbsttest */
 $('#st').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!gen)return;const out=$('#str');out.textContent='Prüfe …';
 loadImg(f,im=>{try{const r=tryRead(im,c=>readPhoto(c)).res,same=JSON.stringify(r.payload)==JSON.stringify(gen.args[1]),cap=Math.max(1,r.ns>>1),used=r.fixed/cap;
@@ -466,7 +518,7 @@ const put=(lab,x,y)=>{const b=build(0,tby(lab),0,.3,tcell(lab));g.imageSmoothing
 put('GROSS',300,200);put('MITTEL',100,960);put('KLEIN',700,960);
 g.font='20px sans-serif';NM.forEach((n,i)=>{const x=60+i*145;g.fillStyle='rgb('+P8[i]+')';g.fillRect(x,1450,120,120);g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(x,1450,120,120);g.fillStyle='#000';g.fillText(n,x,1600)});
 $('#sheetBox').classList.remove('hide');$('#pr').classList.remove('hide')}
-$('#mk3').onclick=sheet;$('#pr').onclick=()=>{const sh=$('#sheet'),c=$('#pc');c.width=sh.width;c.height=sh.height;c.getContext('2d').drawImage(sh,0,0);printNow()};window.addEventListener('afterprint',()=>document.body.classList.remove('pr'));
+$('#mk3').onclick=sheet;$('#pr').onclick=()=>{const sh=$('#sheet'),c=$('#pc');c.width=sh.width;c.height=sh.height;c.getContext('2d').drawImage(sh,0,0);printNow()};window.addEventListener('afterprint',prClean);
 const li=t=>{const l=document.createElement('li');l.textContent=t;$('#rep').append(l)};
 function report(x){$('#rep').replaceChildren();const CM={GROSS:'etwa 11 cm',MITTEL:'etwa 6,5 cm',KLEIN:'etwa 3,7 cm'},ord=['GROSS','MITTEL','KLEIN'],got={};
 for(const[t,r]of x.ok){const l=ord.find(o=>t.includes(o));if(l)got[l]=r}
