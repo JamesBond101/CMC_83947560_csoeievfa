@@ -1,0 +1,132 @@
+FARBCODE – MODULARE WEB-APP
+===========================
+
+Diese Version ist als installierbare Web-App (PWA) gedacht. Sie wird über eine
+HTTPS-Adresse veröffentlicht und im Browser geöffnet. Die frühere Beta-Zugangssperre
+ist entfernt. Der Scan-Stapelmodus bleibt entfernt: Gelesen wird Code für Code.
+
+DATEIEN UND ORDNER
+------------------
+Die Ordnerstruktur muss vollständig erhalten bleiben:
+
+  index.html          Startseite der Web-App
+  styles.css          Gestaltung und Layout
+  js/                 JavaScript-Dateien der App
+    codec.js          Farbcode-Aufbau und -Decodierung
+    image-reader.js   Lesen von Farbcodes aus Bildern
+    app.js            Bedienoberfläche und Erstellen
+    barcode.js        QR- und Barcode-Unterstützung
+    reader.js         Auswertung gelesener Inhalte
+    camera.js         Live-Kamera
+    printing.js       Drucken und Drucktest
+  sw.js               Offline-Speicher und Aktualisierung (PWA)
+  manifest.json       App-Name, Symbol und Anzeigeoptionen
+  icon-*.png          App-Symbole
+  apple-touch-icon.png Symbol für Apple-Geräte
+  robots.txt          Hinweis an Suchmaschinen
+
+Wichtig: Nicht nur index.html hochladen oder Dateien aus dem js-Ordner herauslösen.
+Die Namen und Pfade müssen genau so bleiben, wie sie im Paket sind.
+
+VERÖFFENTLICHEN
+---------------
+Die Web-App benötigt eine HTTPS-Adresse. Du kannst zum Beispiel Netlify oder GitHub
+Pages verwenden.
+
+Netlify:
+  1. Den Projektordner entpacken.
+  2. netlify.com/drop öffnen.
+  3. Den gesamten entpackten Projektordner auf die Seite ziehen.
+  4. Die angezeigte HTTPS-Adresse öffnen.
+
+GitHub Pages:
+  1. Ein Repository auf github.com anlegen.
+  2. Alle Dateien und den kompletten Ordner js/ hochladen.
+  3. Unter Settings > Pages die Veröffentlichung für den Branch „main“ aktivieren.
+  4. Die veröffentlichte HTTPS-Adresse öffnen.
+
+INSTALLIEREN
+------------
+Android (Chrome): HTTPS-Adresse öffnen, Menü (drei Punkte) > „App installieren“ oder
+                   „Zum Startbildschirm hinzufügen“.
+iPhone (Safari):  HTTPS-Adresse öffnen, Teilen-Symbol > „Zum Home-Bildschirm“.
+Computer (Chrome/Edge): Installieren-Symbol in der Adressleiste verwenden,
+                        sofern der Browser es anbietet.
+
+Die App kann auch ohne Installation direkt im Browser verwendet werden.
+
+DATEI- UND FEHLERPRÜFUNG
+-----------------------
+Beim Start prüft die Web-App, ob die benötigten CSS-, JavaScript-, Manifest-,
+Service-Worker- und Symbol-Dateien erreichbar sind. Ist eine Datei nicht vorhanden
+(oder offline weder erreichbar noch im App-Cache gespeichert), zeigt die App eine
+sichtbare Fehlermeldung mit den betroffenen Dateinamen.
+Der Service Worker ersetzt fehlende Skript- oder CSS-Dateien nicht durch die
+Startseite. Dadurch werden fehlende Bestandteile als Fehler erkennbar.
+
+MOBILE BEDIENUNG
+----------------
+  - Große Schaltflächen und Eingabefelder erleichtern die Bedienung per Touch.
+  - Die Modus-Auswahl „Lesen“ / „Erstellen“ bleibt beim Scrollen oben sichtbar.
+  - Inhalte und Karten passen sich an schmale Displays an.
+  - Kamera-Vorschau und Vollbild-Code nutzen den verfügbaren Bildschirmplatz.
+  - Die Darstellung berücksichtigt Display-Aussparungen und den dunklen Systemmodus.
+
+FUNKTIONEN
+----------
+ERSTELLEN
+  - Ein Inhalt wird jeweils in EINEM Farbcode gespeichert.
+  - Verfügbare Inhalte: Text, Link, WLAN, Kontakt, Termin und Schlüssel.
+  - Optional kann der Inhalt verschlüsselt werden (Zufallsschlüssel oder Passwort).
+  - Der fertige Code lässt sich als Bild speichern, teilen oder im Vollbild anzeigen.
+  - Für den Druck gibt es SVG sowie Drucken/als PDF.
+  - Der Drucktest erstellt einen Testbogen. Nach dem Auswerten merkt sich die App
+    die empfohlene Mindestgröße auf diesem Gerät und warnt bei zu kleinen Codes.
+
+SERIEN-ETIKETTEN
+  - Die Funktion „Serien-Etiketten (Text + Zahlen)“ erstellt mehrere eigenständige
+    Codes mit fortlaufenden Nummern, zum Beispiel Kiste 001, Kiste 002 usw.
+  - Das ist eine Funktion zum Erzeugen und Drucken von Etiketten, kein Scan-Stapelmodus.
+
+LESEN
+  - Einen Farbcode, QR-Code oder Barcode per Foto aufnehmen oder aus der Galerie wählen.
+  - Alternativ kann die Live-Kamera verwendet werden, sofern der Browser Kamerazugriff
+    unterstützt und freigibt.
+  - Über „Was möchtest du lesen?“ kann die Suche auf Farbcodes oder QR-/Barcodes
+    eingeschränkt werden.
+  - Es gibt keinen Sammelmodus für Scan-Ergebnisse. Mehrere Codes werden nacheinander
+    gelesen: Code für Code einzeln ins Bild halten bzw. einzeln fotografieren.
+  - QR- und Barcodes funktionieren nur in Browsern mit integriertem Barcode-Leser
+    (BarcodeDetector). Farbcodes können über die Bildauswertung gelesen werden.
+
+OFFLINE-NUTZUNG UND AKTUALISIERUNG
+----------------------------------
+Beim ersten Aufruf mit Internetverbindung speichert der Service Worker die benötigten
+App-Dateien im Browser-Cache. Danach kann die Web-App bei unterstützten Browsern auch
+ohne Internetverbindung starten. Für den ersten Aufruf und für Updates muss die
+HTTPS-Adresse erreichbar sein.
+
+Für ein Update:
+  1. Das neue ZIP entpacken.
+  2. Alle Dateien aus dem neuen Projektordner hochladen und die vorhandenen Dateien
+     ersetzen. Den Ordner js/ vollständig mit hochladen.
+  3. Bei GitHub Pages die Änderungen mit „Commit changes“ speichern.
+  4. Nach Veröffentlichung die Web-App bei bestehender Internetverbindung neu öffnen.
+     Falls noch die alte Version erscheint, die App schließen und erneut öffnen.
+
+Die Cache-Kennung in sw.js wird bei dieser Version angepasst. Sie muss bei normalen
+Updates nicht manuell geändert werden.
+
+DATENSCHUTZ UND LOKALE DATEN
+----------------------------
+Die App benötigt kein Benutzerkonto und sendet die erstellten oder gelesenen Inhalte
+nicht an einen App-Server. Internet wird zum Laden und Aktualisieren der Web-App
+benötigt. Die gemerkte Drucktest-Mindestgröße wird lokal im Browser gespeichert. Beim
+Löschen der Website-/Browserdaten kann diese lokale Angabe verloren gehen.
+
+HINWEIS ZUM TESTEN
+------------------
+Vor dem Ersetzen einer bereits verwendeten Version die neue Web-App testen:
+Farbcode erstellen und lesen, Foto-/Galerie-Lesen, Live-Kamera, Drucken sowie den
+Offline-Start. Die Verfügbarkeit von Kamera und QR-/Barcode-Erkennung hängt auch
+vom verwendeten Gerät und Browser ab.

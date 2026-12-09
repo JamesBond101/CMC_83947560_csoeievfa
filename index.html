@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4055d6">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farbcode">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Farbcode</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body><main class="app-shell">
+<header class="app-header">
+  <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="brand-copy"><h1>Farbcode</h1></div>
+</header>
+<div id="integrity-error" role="alert" aria-live="assertive" hidden style="margin:12px 0;padding:14px;border:2px solid #b42318;border-radius:12px;background:#fff0ee;color:#7a1b13;font-weight:600;line-height:1.45">
+  <div style="font-size:1.05em;margin-bottom:6px">App-Dateien fehlen oder sind nicht erreichbar</div>
+  <p style="margin:0 0 8px;font-weight:400">Die App konnte nicht alle benötigten Bestandteile laden. Prüfe, ob der vollständige Web-App-Ordner veröffentlicht wurde. Die betroffenen Dateien:</p>
+  <ul id="integrity-error-files" style="margin:0;padding-left:22px;font-weight:400"></ul>
+  <p style="margin:8px 0 0;font-weight:400">Lade die Web-App nach der Korrektur neu. Bei einer installierten App stelle kurz eine Internetverbindung her und öffne sie erneut.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="Farbcode-Modus">
+  <button id="t2" class="on" type="button" role="tab" aria-selected="true" aria-controls="p2"><span class="tab-icon" aria-hidden="true">⌕</span>Lesen</button>
+  <button id="t1" type="button" role="tab" aria-selected="false" aria-controls="p1"><span class="tab-icon" aria-hidden="true">▦</span>Erstellen</button>
+</div>
+
+<section id="p1" class="hide" role="tabpanel" aria-labelledby="t1" tabindex="0">
+<div class="section-head"><h2>Farbcode erstellen</h2><p>Wähle einen Inhalt aus und erstelle daraus deinen Farbcode.</p></div>
+<div class="card">
+<label for="typ">Inhalt</label><select id="typ"></select>
+<div id="cf">
+<div id="flds"></div>
+<label for="ecc">Sicherheitsnetz <span class="val" id="eccv"></span></label>
+<input type="range" id="ecc" min="10" max="60" value="30">
+<label for="encm">Verschlüsselung</label><select id="encm"><option value="">Aus</option><option value="key">Zufallsschlüssel</option><option value="pw">Passwort</option></select>
+<div id="keybox" class="hide"><label for="key" id="kl">Schlüssel</label><input id="key" autocomplete="off" spellcheck="false">
+<div class="row" style="margin-top:0"><button id="nk">Neuer Schlüssel</button><button id="ck">Kopieren</button></div><p class="note" id="kn"></p>
+<button id="kcb" style="width:100%;margin-top:8px">Schlüssel als Farbcode zeigen</button><canvas id="kc" class="hide" style="margin-top:8px"></canvas><button id="kfs" class="hide" style="width:100%;margin-top:8px">Schlüssel-Code im Vollbild</button></div>
+</div>
+</div>
+<div class="card" id="oc"><canvas id="orig" class="hide"></canvas><p class="note" id="info"></p><div class="row"><button id="dl" class="hide">Als Bild speichern</button><button id="sh" class="hide">Teilen</button></div><button id="fsb" class="hide" style="width:100%;margin-top:8px">Vollbild-Anzeige</button></div>
+<div class="card hide" id="exp"><label for="cm">Druckgröße in cm (mit weißem Rand)</label><input id="cm" type="number" value="5" min="1" max="19" step="0.5">
+<label for="cn">Anzahl auf dem Bogen</label><input id="cn" type="number" value="1" min="1" max="60"><p class="note" id="mw"></p>
+<div class="row" style="margin-top:0"><button id="svg">Als SVG speichern</button><button id="lab">Drucken / als PDF</button></div>
+<label class="btn" style="margin-top:12px">Selbsttest: Code fotografieren<input type="file" accept="image/*" capture="environment" id="st"></label><p class="note" id="str"></p></div>
+<div id="se" class="hide"><div class="card">
+<label for="sp">Text (Anfang)</label><input id="sp" maxlength="100" autocomplete="off" placeholder="zum Beispiel: Kiste ">
+<div class="row" style="margin-top:0"><div><label for="s0">Erste Zahl</label><input id="s0" type="number" value="1" min="0" max="999999"></div><div><label for="sn">Anzahl</label><input id="sn" type="number" value="12" min="1" max="500"></div></div>
+<label for="sd">Stellen (mit führenden Nullen)</label><input id="sd" type="number" value="3" min="1" max="6">
+<label for="sc">Druckgröße je Code in cm (mit weißem Rand)</label><input id="sc" type="number" value="4" min="1.5" max="19" step="0.5">
+<label class="chk"><input type="checkbox" id="st2" checked><span>Text unter dem Code mitdrucken</span></label>
+<p class="note" id="si"></p><canvas id="sv" class="hide"></canvas><p class="note" id="sw"></p>
+<button id="sprint" style="width:100%;margin-top:8px">Drucken / als PDF</button></div></div>
+<div id="dt" class="hide">
+<div class="card"><p style="margin-top:0">Der Testbogen enthält drei Codes in verschiedenen Größen und die 8 Farben. Drucke ihn in 100 %, fotografiere den Ausdruck und lass die App auswerten, was bei deinem Drucker und Licht noch lesbar ist. Das Ergebnis dient danach als Mindestgröße.</p>
+<div class="row"><button id="mk3">Testbogen erzeugen</button><button id="pr" class="hide">Drucken</button></div></div>
+<div id="sheetBox" class="card hide"><canvas id="sheet"></canvas></div>
+<div class="card"><div class="row" style="margin-top:0"><label class="btn" style="margin:0">Ausdruck fotografieren<input type="file" accept="image/*" capture="environment" id="g1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="g2"></label></div><ul id="rep"></ul></div>
+</div>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="t2" tabindex="0">
+<div class="section-head"><h2>Farbcode lesen</h2><p>Fotografiere einen Code oder nutze die Live-Kamera.</p></div>
+<div class="card">
+<div class="row" style="margin-top:0"><label class="btn" style="margin:0">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="f1"></label><label class="btn" style="margin:0">Aus Galerie<input type="file" accept="image/*" id="f2"></label></div>
+<label for="rm" style="margin-top:12px">Was möchtest du lesen?</label><select id="rm"><option value="both">Farbcode, QR und Barcodes</option><option value="color">Nur Farbcode</option><option value="bar">Nur QR und Barcodes</option></select><p class="note hide" id="bdnote"></p>
+<button id="live" style="width:100%;margin-top:8px">Live-Kamera starten</button>
+<p class="note hide" id="camnote"></p>
+<div id="scan" class="hide"><div class="vid"><video id="vd" playsinline muted></video><div class="gd"></div><canvas id="ov" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;pointer-events:none"></canvas></div><div class="qb"><div id="qf"></div></div><p class="note" id="sh2"></p>
+<div class="row"><button id="tb" class="hide">Taschenlampe</button><div id="zr" class="hide"><label for="zm" style="margin:0">Zoom</label><input type="range" id="zm"></div></div>
+<button id="stop" style="width:100%;margin-top:8px">Stoppen</button></div>
+<p class="note">Halte den ganzen Code samt weißem Rand ins Bild. Schief ist in Ordnung, nur nicht abgeschnitten.</p>
+</div>
+<div class="card hide" id="res" aria-live="polite">
+<p id="state"></p><div id="out"></div><ul id="hl"></ul>
+<div id="kbox2" class="hide"><label for="rkey" id="rl">Schlüssel</label><input id="rkey" autocomplete="off" spellcheck="false"><button id="dec" style="width:100%">Entschlüsseln</button></div>
+</div>
+</section>
+
+
+<p class="note" style="text-align:center;margin:8px 0 0">Version 2026-12-09</p>
+<div id="fs" class="hide"><canvas id="fsc"></canvas><button id="fsx">Schließen</button></div>
+<div id="pa"><canvas id="pc"></canvas></div>
+</main>
+<script src="js/codec.js"></script>
+<script src="js/image-reader.js"></script>
+<script src="js/app.js"></script>
+<script src="js/barcode.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/printing.js"></script><script>
+// Prüft die für App, Installation und Offline-Nutzung benötigten Projektdateien.
+// HEAD-Anfragen umgehen den Service Worker; offline wird stattdessen der lokale Cache geprüft.
+(async()=>{
+  if(!/^https?:$/.test(location.protocol)) return;
+  const required=[
+    'styles.css','manifest.json','sw.js',
+    'js/codec.js','js/image-reader.js','js/app.js','js/barcode.js',
+    'js/reader.js','js/camera.js','js/printing.js',
+    'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'
+  ];
+  const missing=[];
+  for(const file of required){
+    const url=new URL(file,document.baseURI);
+    try{
+      const response=await fetch(url.href,{method:'HEAD',cache:'no-store'});
+      if(!response.ok) missing.push(file+' (HTTP '+response.status+')');
+    }catch(error){
+      let cached=false;
+      try{cached=!!(window.caches&&await caches.match(url.href,{ignoreSearch:true}));}catch(_){cached=false;}
+      if(!cached) missing.push(file+' (nicht erreichbar und nicht offline gespeichert)');
+    }
+  }
+  if(missing.length){
+    const box=document.getElementById('integrity-error');
+    const list=document.getElementById('integrity-error-files');
+    if(box&&list){
+      list.replaceChildren(...missing.map(file=>{const li=document.createElement('li');li.textContent=file;return li;}));
+      box.hidden=false;
+      box.scrollIntoView({block:'start',behavior:'smooth'});
+    }
+  }
+})();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+</script>
+</body></html>
